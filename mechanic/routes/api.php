@@ -34,9 +34,20 @@ Route::middleware('auth')->group(function () {
 // Mechanic services
 Route::middleware('auth')->group(function () {
     Route::get('/mechanic/services', [MechanicController::class, 'getServices']);
+    Route::get('/mechanic-services', [MechanicController::class, 'getServices']);
+    Route::post('/mechanic-services', [MechanicController::class, 'createService']);
+    Route::put('/mechanic-services/{id}', [MechanicController::class, 'updateService']);
+    Route::delete('/mechanic-services/{id}', [MechanicController::class, 'deleteService']);
+
+    Route::get('/earnings', [MechanicController::class, 'getEarnings']);
+    Route::get('/mechanic-rating', [MechanicController::class, 'getRating']);
+    Route::get('/chat-messages/{clientId}', [MechanicController::class, 'getChatMessages']);
+    Route::post('/chat-messages', [MechanicController::class, 'sendChatMessage']);
     Route::post('/mechanic/service/update', [MechanicController::class, 'updateService']);
     Route::post('/mechanic/add-to-cart', [MechanicController::class, 'addToClientCart']);
     Route::get('/mechanic/accepted-clients', [MechanicController::class, 'getAcceptedClients']);
+    Route::get('/client-profile/{id}', [MechanicController::class, 'getClientProfile']);
+    Route::get('/client-cart/{id}', [MechanicController::class, 'getClientCart']);
 });
 
 // Cart routes

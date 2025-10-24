@@ -34,6 +34,8 @@ class User extends Authenticatable implements CanResetPassword
         'cpf',
         'car_model',
         'car_year',
+        'car_plate',
+        'car_photo',
         'profile_photo',
         'curriculum_path',
     ];

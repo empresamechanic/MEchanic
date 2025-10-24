@@ -14,12 +14,39 @@ class DashboardController extends Controller
         $cart = session()->get('cart', []);
         $cartCount = array_sum(array_column($cart, 'quantity'));
         
-        return view('dashboard.client', compact('cartCount'));
+        // Buscar mecânicos que aceitaram chamados deste cliente
+        $mechanics = \App\Models\EmergencyCall::where('client_id', auth()->id())
+            ->where('status', 'accepted')
+            ->with('mechanic')
+            ->get()
+            ->map(function ($call) {
+                return $call->mechanic;
+            })
+            ->unique('id')
+            ->values();
+        
+        return view('dashboard.client', compact('cartCount', 'mechanics'));
     }
 
     public function mechanicDashboard(): View
     {
-        return view('dashboard.mechanic');
+        // Verificar se o usuário é mecânico
+        if (auth()->user()->role !== 'mechanic') {
+            abort(403, 'Acesso negado');
+        }
+        
+        // Buscar clientes com chamados aceitos por este mecânico
+        $clients = \App\Models\EmergencyCall::where('mechanic_id', auth()->id())
+            ->where('status', 'accepted')
+            ->with('client')
+            ->get()
+            ->map(function ($call) {
+                return $call->client;
+            })
+            ->unique('id')
+            ->values();
+        
+        return view('dashboard.mechanic', compact('clients'));
     }
     
     public function adminDashboard()
@@ -91,5 +118,16 @@ class DashboardController extends Controller
         }
         
         return response()->file(storage_path('app/public/' . $user->curriculum_path));
+    }
+
+    public function mechanicStatus()
+    {
+        $user = auth()->user();
+        
+        if ($user->role !== 'mechanic') {
+            abort(403, 'Acesso negado');
+        }
+        
+        return view('auth.mechanic-status', compact('user'));
     }
 }

@@ -19,7 +19,7 @@
             </div>
 
             <!-- Alerts -->
-            @if ($errors->any())
+            @if (isset($errors) && $errors->any())
                 <div class="alert-modern error">
                     <i class="fas fa-exclamation-triangle"></i>
                     <div class="alert-content">

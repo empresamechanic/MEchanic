@@ -4,37 +4,44 @@
 
 @section('content')
 <div class="mechanic-dashboard">
-    <!-- Header -->
     <header class="dashboard-header">
         <div class="container-fluid">
             <div class="header-content">
                 <div class="brand-section">
-                    <div class="logo">
-                        <img src="{{ asset('logo-mechanic.png') }}" alt="MEchanic" class="logo-img">
-                    </div>
-                    <div class="user-info">
+                    <img src="{{ asset('logo-mechanic.png') }}" alt="MEchanic" class="logo">
+                    <div class="welcome">
                         <h1>Olá, {{ Auth::user()->name }}!</h1>
-                        <p>Mecânico Especialista</p>
+                        <span class="role">Mecânico Profissional</span>
                     </div>
                 </div>
                 
                 <div class="header-actions">
-                    <div class="status-indicator">
-                        <div class="online-dot"></div>
-                        <span>Online</span>
+                    <div class="status online">
+                        <span class="dot"></span>
+                        Online
                     </div>
                     
                     <div class="dropdown">
                         <button class="profile-btn" data-bs-toggle="dropdown">
-                            <i class="fas fa-user"></i>
+                            <div class="avatar">
+                                @if(Auth::user()->profile_photo)
+                                    <img src="{{ asset(Auth::user()->profile_photo) }}" alt="Perfil">
+                                @else
+                                    <i class="fas fa-user"></i>
+                                @endif
+                            </div>
                         </button>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ route('profile.show') }}">Perfil</a></li>
+                            <li><a class="dropdown-item" href="{{ route('profile.show') }}">
+                                <i class="fas fa-user-edit"></i> Perfil
+                            </a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit" class="dropdown-item">Sair</button>
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="fas fa-sign-out-alt"></i> Sair
+                                    </button>
                                 </form>
                             </li>
                         </ul>
@@ -45,98 +52,323 @@
     </header>
 
     <div class="container-fluid">
-        <!-- Stats Cards -->
-        <div class="stats-section">
+        <!-- Stats -->
+        <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-icon">
+                <div class="stat-icon earnings">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalEarnings">R$ 0,00</h3>
+                    <p>Ganhos do Mês</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon calls">
                     <i class="fas fa-exclamation-triangle"></i>
                 </div>
-                <div class="stat-info">
-                    <h3>Chamados</h3>
-                    <p id="emergencyCalls">0 pendentes</p>
+                <div class="stat-content">
+                    <h3 id="pendingCalls">0</h3>
+                    <p>Chamados Pendentes</p>
                 </div>
             </div>
             
             <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-comments"></i>
-                </div>
-                <div class="stat-info">
-                    <h3>Conversas Ativas</h3>
-                    <p id="activeChats">0 clientes</p>
-                </div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-icon">
+                <div class="stat-icon services">
                     <i class="fas fa-tools"></i>
                 </div>
-                <div class="stat-info">
-                    <h3>Meus Serviços</h3>
-                    <p id="servicesCount">0 cadastrados</p>
+                <div class="stat-content">
+                    <h3 id="servicesCount">9</h3>
+                    <p>Serviços Cadastrados</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon rating">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="mechanicRating">0.0</h3>
+                    <p>Avaliação Média</p>
                 </div>
             </div>
         </div>
 
         <!-- Main Content -->
-        <div class="main-content">
-            <!-- Emergency Calls Section -->
-            <div class="content-card">
+        <div class="dashboard-grid">
+            <!-- Services -->
+            <div class="dashboard-card">
                 <div class="card-header">
-                    <h2><i class="fas fa-exclamation-triangle"></i> Chamados de Emergência</h2>
+                    <h2><i class="fas fa-cogs"></i> Meus Serviços</h2>
+                    <button class="add-btn" onclick="showServiceModal()">
+                        <i class="fas fa-plus"></i> Novo
+                    </button>
                 </div>
-                <div class="card-body">
-                    <div id="emergencyCallsContainer">
-                        <div class="loading">Carregando chamados...</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Services Section -->
-            <div class="content-card">
-                <div class="card-header">
-                    <h2><i class="fas fa-tools"></i> Meus Serviços</h2>
-                    <span class="services-info">Edite os preços clicando nos serviços</span>
-                </div>
-                <div class="card-body">
+                <div class="card-content">
                     <div id="servicesContainer">
-                        <div class="loading">Carregando serviços...</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Chat Section -->
-            <div class="content-card">
-                <div class="card-header">
-                    <h2><i class="fas fa-comments"></i> Conversas Ativas</h2>
-                </div>
-                <div class="card-body">
-                    <div class="chat-container">
-                        <div class="clients-list">
-                            <h4>Clientes Atendidos</h4>
-                            <div id="clientsList">
-                                <div class="loading">Carregando...</div>
+                        <div class="services-grid">
+                            <div class="service-card" style="animation-delay: 0s">
+                                <div class="service-status"><div class="status-indicator active"></div></div>
+                                <div class="service-icon"><i class="fas fa-cogs"></i></div>
+                                <div class="service-content">
+                                    <h4>Revisão Completa do Motor</h4>
+                                    <p>Revisão completa com diagnóstico e ajustes</p>
+                                    <div class="service-footer">
+                                        <div class="price-section">
+                                            <span class="price-label">Preço</span>
+                                            <div class="price-value">R$ 450,00</div>
+                                        </div>
+                                        <div class="service-actions">
+                                            <button class="edit-price-btn" onclick="editServicePrice(1, 'Revisão Completa do Motor', 450.00)">
+                                                <i class="fas fa-edit"></i><span>Editar</span>
+                                            </button>
+                                            <button class="delete-service-btn" onclick="deleteService(1, 'Revisão Completa do Motor')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="service-card" style="animation-delay: 0.1s">
+                                <div class="service-status"><div class="status-indicator active"></div></div>
+                                <div class="service-icon"><i class="fas fa-cog"></i></div>
+                                <div class="service-content">
+                                    <h4>Troca de Embreagem</h4>
+                                    <p>Substituição completa do sistema de embreagem</p>
+                                    <div class="service-footer">
+                                        <div class="price-section">
+                                            <span class="price-label">Preço</span>
+                                            <div class="price-value">R$ 380,00</div>
+                                        </div>
+                                        <div class="service-actions">
+                                            <button class="edit-price-btn" onclick="editServicePrice(2, 'Troca de Embreagem', 380.00)">
+                                                <i class="fas fa-edit"></i><span>Editar</span>
+                                            </button>
+                                            <button class="delete-service-btn" onclick="deleteService(2, 'Troca de Embreagem')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="service-card" style="animation-delay: 0.2s">
+                                <div class="service-status"><div class="status-indicator active"></div></div>
+                                <div class="service-icon"><i class="fas fa-cogs"></i></div>
+                                <div class="service-content">
+                                    <h4>Reparo de Câmbio Automático</h4>
+                                    <p>Reparo especializado em câmbio automático</p>
+                                    <div class="service-footer">
+                                        <div class="price-section">
+                                            <span class="price-label">Preço</span>
+                                            <div class="price-value">R$ 650,00</div>
+                                        </div>
+                                        <div class="service-actions">
+                                            <button class="edit-price-btn" onclick="editServicePrice(3, 'Reparo de Câmbio Automático', 650.00)">
+                                                <i class="fas fa-edit"></i><span>Editar</span>
+                                            </button>
+                                            <button class="delete-service-btn" onclick="deleteService(3, 'Reparo de Câmbio Automático')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="service-card" style="animation-delay: 0.3s">
+                                <div class="service-status"><div class="status-indicator active"></div></div>
+                                <div class="service-icon"><i class="fas fa-steering-wheel"></i></div>
+                                <div class="service-content">
+                                    <h4>Alinhamento e Balanceamento</h4>
+                                    <p>Alinhamento de direção e balanceamento de rodas</p>
+                                    <div class="service-footer">
+                                        <div class="price-section">
+                                            <span class="price-label">Preço</span>
+                                            <div class="price-value">R$ 85,00</div>
+                                        </div>
+                                        <div class="service-actions">
+                                            <button class="edit-price-btn" onclick="editServicePrice(4, 'Alinhamento e Balanceamento', 85.00)">
+                                                <i class="fas fa-edit"></i><span>Editar</span>
+                                            </button>
+                                            <button class="delete-service-btn" onclick="deleteService(4, 'Alinhamento e Balanceamento')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="service-card" style="animation-delay: 0.4s">
+                                <div class="service-status"><div class="status-indicator active"></div></div>
+                                <div class="service-icon"><i class="fas fa-circle"></i></div>
+                                <div class="service-content">
+                                    <h4>Troca de Pastilhas e Discos</h4>
+                                    <p>Substituição do sistema de freios</p>
+                                    <div class="service-footer">
+                                        <div class="price-section">
+                                            <span class="price-label">Preço</span>
+                                            <div class="price-value">R$ 220,00</div>
+                                        </div>
+                                        <div class="service-actions">
+                                            <button class="edit-price-btn" onclick="editServicePrice(5, 'Troca de Pastilhas e Discos', 220.00)">
+                                                <i class="fas fa-edit"></i><span>Editar</span>
+                                            </button>
+                                            <button class="delete-service-btn" onclick="deleteService(5, 'Troca de Pastilhas e Discos')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="service-card" style="animation-delay: 0.5s">
+                                <div class="service-status"><div class="status-indicator active"></div></div>
+                                <div class="service-icon"><i class="fas fa-wrench"></i></div>
+                                <div class="service-content">
+                                    <h4>Reparo de Suspensão Completa</h4>
+                                    <p>Reparo completo do sistema de suspensão</p>
+                                    <div class="service-footer">
+                                        <div class="price-section">
+                                            <span class="price-label">Preço</span>
+                                            <div class="price-value">R$ 320,00</div>
+                                        </div>
+                                        <div class="service-actions">
+                                            <button class="edit-price-btn" onclick="editServicePrice(6, 'Reparo de Suspensão Completa', 320.00)">
+                                                <i class="fas fa-edit"></i><span>Editar</span>
+                                            </button>
+                                            <button class="delete-service-btn" onclick="deleteService(6, 'Reparo de Suspensão Completa')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="service-card" style="animation-delay: 0.6s">
+                                <div class="service-status"><div class="status-indicator active"></div></div>
+                                <div class="service-icon"><i class="fas fa-laptop"></i></div>
+                                <div class="service-content">
+                                    <h4>Diagnóstico Eletrônico</h4>
+                                    <p>Diagnóstico computadorizado completo</p>
+                                    <div class="service-footer">
+                                        <div class="price-section">
+                                            <span class="price-label">Preço</span>
+                                            <div class="price-value">R$ 120,00</div>
+                                        </div>
+                                        <div class="service-actions">
+                                            <button class="edit-price-btn" onclick="editServicePrice(7, 'Diagnóstico Eletrônico', 120.00)">
+                                                <i class="fas fa-edit"></i><span>Editar</span>
+                                            </button>
+                                            <button class="delete-service-btn" onclick="deleteService(7, 'Diagnóstico Eletrônico')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="service-card" style="animation-delay: 0.7s">
+                                <div class="service-status"><div class="status-indicator active"></div></div>
+                                <div class="service-icon"><i class="fas fa-oil-can"></i></div>
+                                <div class="service-content">
+                                    <h4>Troca de Óleo e Filtros</h4>
+                                    <p>Troca de óleo do motor e filtros</p>
+                                    <div class="service-footer">
+                                        <div class="price-section">
+                                            <span class="price-label">Preço</span>
+                                            <div class="price-value">R$ 95,00</div>
+                                        </div>
+                                        <div class="service-actions">
+                                            <button class="edit-price-btn" onclick="editServicePrice(8, 'Troca de Óleo e Filtros', 95.00)">
+                                                <i class="fas fa-edit"></i><span>Editar</span>
+                                            </button>
+                                            <button class="delete-service-btn" onclick="deleteService(8, 'Troca de Óleo e Filtros')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="service-card" style="animation-delay: 0.8s">
+                                <div class="service-status"><div class="status-indicator active"></div></div>
+                                <div class="service-icon"><i class="fas fa-bolt"></i></div>
+                                <div class="service-content">
+                                    <h4>Reparo do Sistema Elétrico</h4>
+                                    <p>Reparo completo do sistema elétrico</p>
+                                    <div class="service-footer">
+                                        <div class="price-section">
+                                            <span class="price-label">Preço</span>
+                                            <div class="price-value">R$ 280,00</div>
+                                        </div>
+                                        <div class="service-actions">
+                                            <button class="edit-price-btn" onclick="editServicePrice(9, 'Reparo do Sistema Elétrico', 280.00)">
+                                                <i class="fas fa-edit"></i><span>Editar</span>
+                                            </button>
+                                            <button class="delete-service-btn" onclick="deleteService(9, 'Reparo do Sistema Elétrico')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="chat-area" id="chatArea" style="display: none;">
-                            <div class="chat-header">
-                                <div class="client-info">
-                                    <span id="clientName">Selecione um cliente</span>
-                                    <button class="view-client-btn" onclick="viewClientProfile()" style="display: none;">
-                                        <i class="fas fa-user"></i>
-                                    </button>
-                                    <button class="btn-complete-call" onclick="completeCall()" style="display: none;">
-                                        <i class="fas fa-check-circle"></i> Finalizar
-                                    </button>
-                                </div>
-                                <button onclick="closeChat()"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Calls -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-ambulance"></i> Chamados de Emergência</h2>
+                    <button class="refresh-btn" onclick="loadEmergencyCalls()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <div class="card-content">
+                    <div id="emergencyCallsContainer">
+                        <div class="empty-state"><i class="fas fa-check-circle"></i><p>Nenhum chamado pendente</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat -->
+            <div class="dashboard-card chat-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-comments"></i> Chat com Clientes</h2>
+                    <button class="refresh-btn" onclick="window.location.reload()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <div class="card-content">
+                    <div class="chat-interface">
+                        <div class="clients-sidebar">
+                            <div class="clients-header">
+                                <h4>Clientes Ativos</h4>
+                                <span class="count" id="chatClientsCount">{{ $clients->count() }}</span>
                             </div>
-                            <div class="chat-messages" id="chatMessages"></div>
-                            <div class="chat-input">
-                                <form onsubmit="sendMessage(event)">
-                                    <input type="text" id="messageInput" placeholder="Digite sua resposta...">
-                                    <button type="submit"><i class="fas fa-paper-plane"></i></button>
-                                </form>
+                            <div id="chatClientsList">
+                                @if($clients->count() > 0)
+                                    @foreach($clients as $client)
+                                        <div class="client-item" onclick="openChat({{ $client->id }}, '{{ $client->name }}')">
+                                            <div class="client-avatar">{{ strtoupper(substr($client->name, 0, 1)) }}</div>
+                                            <div class="client-info">
+                                                <h5>{{ $client->name }}</h5>
+                                                <p><i class="fas fa-car"></i> {{ $client->car_model ?? 'Não informado' }}</p>
+                                                <small><i class="fas fa-check-circle"></i> Chamado aceito</small>
+                                            </div>
+                                            <div class="status-dot online"></div>
+                                        </div>
+                                    @endforeach
+                                @else
+                                    <div class="empty-state">
+                                        <i class="fas fa-users"></i>
+                                        <p>Nenhum cliente ativo</p>
+                                        <small>Aceite chamados para conversar</small>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                        
+                        <div class="chat-area" id="chatArea">
+                            <div class="chat-placeholder">
+                                <i class="fas fa-comments"></i>
+                                <h3>Selecione um cliente</h3>
+                                <p>Aceite um chamado para conversar com clientes</p>
                             </div>
                         </div>
                     </div>
@@ -146,655 +378,609 @@
     </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    loadClients();
-    loadServices();
-    loadEmergencyCalls();
-    setInterval(loadEmergencyCalls, 30000);
-});
-
-let selectedClientId = null;
-let currentClientId = null;
-
-async function loadClients() {
-    try {
-        const response = await fetch('/api/mechanic/accepted-clients');
-        const clients = await response.json();
-        
-        let html = '';
-        if (clients.length === 0) {
-            html = '<div class="no-clients"><i class="fas fa-info-circle"></i><p>Aceite um chamado de emergência para liberar o chat</p></div>';
-        } else {
-            clients.forEach(client => {
-                html += `
-                    <div class="client-card" onclick="selectClient(${client.id}, '${client.name}')">
-                        <div class="client-avatar">
-                            <span>${client.avatar}</span>
-                        </div>
-                        <div class="client-info">
-                            <h5>${client.name}</h5>
-                            <p>${client.car_model || 'Veículo não informado'}</p>
-                        </div>
+<!-- Service Modal -->
+<div class="modal fade" id="serviceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Novo Serviço</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="serviceForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nome do Serviço</label>
+                        <input type="text" class="form-control" id="serviceName" required>
                     </div>
-                `;
-            });
-        }
-        
-        document.getElementById('clientsList').innerHTML = html;
-        document.getElementById('activeChats').textContent = `${clients.length} clientes`;
-    } catch (error) {
-        console.error('Erro ao carregar clientes:', error);
-    }
-}
-
-async function loadServices() {
-    try {
-        const response = await fetch('/api/mechanic/services');
-        const services = await response.json();
-        
-        let html = '<div class="services-grid">';
-        services.forEach(service => {
-            const priceClass = service.has_custom_price ? 'custom-price' : 'default-price';
-            html += `
-                <div class="service-card" onclick="editServicePrice(${service.id})">
-                    <div class="service-icon">
-                        <i class="${service.icon}"></i>
+                    <div class="mb-3">
+                        <label class="form-label">Descrição</label>
+                        <textarea class="form-control" id="serviceDescription" rows="3"></textarea>
                     </div>
-                    <div class="service-info">
-                        <h4>${service.name}</h4>
-                        <p>${service.description}</p>
-                        <span class="price ${priceClass}">R$ ${parseFloat(service.price).toFixed(2).replace('.', ',')}</span>
-                        ${service.has_custom_price ? '<small class="price-status">Preço personalizado</small>' : '<small class="price-status">Preço padrão</small>'}
+                    <div class="mb-3">
+                        <label class="form-label">Preço (R$)</label>
+                        <input type="number" class="form-control" id="servicePrice" step="0.01" min="0" required>
                     </div>
-                    <div class="service-actions">
-                        <button class="edit-btn" onclick="event.stopPropagation(); editServicePrice(${service.id})">
-                            <i class="fas fa-dollar-sign"></i>
-                        </button>
+                    <div class="mb-3">
+                        <label class="form-label">Ícone</label>
+                        <select class="form-control" id="serviceIcon" required>
+                            <option value="fas fa-wrench">🔧 Chave</option>
+                            <option value="fas fa-car">🚗 Carro</option>
+                            <option value="fas fa-cog">⚙️ Engrenagem</option>
+                            <option value="fas fa-bolt">⚡ Elétrica</option>
+                            <option value="fas fa-oil-can">🛢️ Óleo</option>
+                            <option value="fas fa-battery-full">🔋 Bateria</option>
+                        </select>
                     </div>
                 </div>
-            `;
-        });
-        html += '</div>';
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentServiceId = null;
+let currentClientId = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    initDashboard();
+    startTimeUpdater();
+});
+
+
+
+function makeRequest(url, options = {}) {
+    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+    
+    const defaultOptions = {
+        headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            ...(token && { 'X-CSRF-TOKEN': token }),
+            ...(options.method === 'POST' || options.method === 'PUT' ? { 'Content-Type': 'application/json' } : {}),
+            ...options.headers
+        },
+        credentials: 'same-origin'
+    };
+    
+    return fetch(url, { ...defaultOptions, ...options });
+}
+
+function initDashboard() {
+    loadEmergencyCalls();
+    loadEarnings();
+    loadMechanicRating();
+    
+    setInterval(() => {
+        loadEmergencyCalls();
+        loadMechanicRating();
+    }, 30000);
+}
+
+
+
+async function testConnection() {
+    try {
+        console.log('Testando conexão...');
         
-        document.getElementById('servicesContainer').innerHTML = html;
-        document.getElementById('servicesCount').textContent = `${services.length} disponíveis`;
+        // Teste simples
+        const simpleTest = await fetch('/test-simple');
+        console.log('Teste simples:', simpleTest.status, await simpleTest.text());
+        
+        // Teste de autenticação
+        const authTest = await makeRequest('/api/test-auth');
+        console.log('Teste auth:', authTest.status, await authTest.text());
+        
     } catch (error) {
-        console.error('Erro ao carregar serviços:', error);
+        console.error('Erro nos testes:', error);
     }
 }
 
 async function loadEmergencyCalls() {
     try {
-        const response = await fetch('/api/emergency-calls');
-        const calls = await response.json();
+        const response = await makeRequest('/api/emergency-calls');
+        if (!response.ok) throw new Error('Erro na requisição');
         
-        let html = '';
+        const calls = await response.json();
+        document.getElementById('pendingCalls').textContent = calls.length;
+        
+        const container = document.getElementById('emergencyCallsContainer');
         if (calls.length === 0) {
-            html = '<div class="empty-state"><i class="fas fa-clock"></i><h3>Nenhum chamado pendente</h3></div>';
-        } else {
-            html = '<div class="calls-grid">';
-            calls.forEach(call => {
-                const urgencyClass = call.urgency === 'high' ? 'urgent' : call.urgency === 'medium' ? 'medium' : 'low';
-                html += `
-                    <div class="call-card ${urgencyClass}">
-                        <div class="call-header">
-                            <h4>${call.title}</h4>
-                            <span class="urgency-badge ${urgencyClass}">${call.urgency.toUpperCase()}</span>
-                        </div>
-                        <div class="call-body">
-                            <p>${call.description}</p>
-                            <div class="call-info">
-                                <span><i class="fas fa-user"></i> ${call.client_name}</span>
-                                <span><i class="fas fa-car"></i> ${call.client_car || 'Não informado'}</span>
-                                <span><i class="fas fa-clock"></i> ${call.created_at}</span>
-                            </div>
-                        </div>
-                        <div class="call-actions">
-                            <button class="btn-accept" onclick="acceptCall(${call.id})">
-                                <i class="fas fa-check"></i> Aceitar
-                            </button>
-                        </div>
-                    </div>
-                `;
-            });
-            html += '</div>';
+            container.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i><p>Nenhum chamado pendente</p></div>';
+            return;
         }
         
-        document.getElementById('emergencyCallsContainer').innerHTML = html;
-        document.getElementById('emergencyCalls').textContent = `${calls.length} pendentes`;
+        container.innerHTML = calls.map(call => `
+            <div class="emergency-card ${call.urgency}">
+                <div class="emergency-header">
+                    <span class="urgency ${call.urgency}">${call.urgency.toUpperCase()}</span>
+                    <span class="time">${call.created_at}</span>
+                </div>
+                <h4>${call.title}</h4>
+                <p>${call.description}</p>
+                <div class="client-info">
+                    <span><i class="fas fa-user"></i> ${call.client_name}</span>
+                    <span><i class="fas fa-car"></i> ${call.client_car || 'Não informado'}</span>
+                </div>
+                <button class="accept-btn" onclick="acceptCall(${call.id})">
+                    <i class="fas fa-check"></i> Aceitar
+                </button>
+            </div>
+        `).join('');
     } catch (error) {
         console.error('Erro ao carregar chamados:', error);
+        document.getElementById('emergencyCallsContainer').innerHTML = `<div class="error-state">Erro: ${error.message}</div>`;
+    }
+}
+
+async function loadServices() {
+    try {
+        const response = await makeRequest('/api/mechanic-services');
+        if (!response.ok) throw new Error('Erro na requisição');
+        
+        const services = await response.json();
+        document.getElementById('servicesCount').textContent = services.length;
+        
+        const container = document.getElementById('servicesContainer');
+        if (services.length === 0) {
+            container.innerHTML = '<div class="empty-state"><i class="fas fa-plus-circle"></i><p>Nenhum serviço cadastrado</p><button class="btn btn-primary" onclick="showServiceModal()">Adicionar Serviço</button></div>';
+            return;
+        }
+        
+        container.innerHTML = `
+            <div class="services-grid">
+                ${services.map((service, index) => `
+                    <div class="service-card" style="animation-delay: ${index * 0.1}s">
+                        <div class="service-status">
+                            <div class="status-indicator active"></div>
+                        </div>
+                        <div class="service-icon">
+                            <i class="${service.icon}"></i>
+                        </div>
+                        <div class="service-content">
+                            <h4>${service.name}</h4>
+                            <p>${service.description || 'Serviço profissional especializado'}</p>
+                            <div class="service-footer">
+                                <div class="price-section">
+                                    <span class="price-label">Preço</span>
+                                    <div class="price-value">R$ ${parseFloat(service.price).toFixed(2).replace('.', ',')}</div>
+                                </div>
+                                <div class="service-actions">
+                                    <button class="edit-price-btn" onclick="editServicePrice(${service.id}, '${service.name}', ${service.price})">
+                                        <i class="fas fa-edit"></i>
+                                        <span>Editar</span>
+                                    </button>
+                                    <button class="delete-service-btn" onclick="deleteService(${service.id}, '${service.name}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    } catch (error) {
+        console.error('Erro ao carregar serviços:', error);
+        document.getElementById('servicesContainer').innerHTML = `<div class="error-state">Erro: ${error.message}</div>`;
+    }
+}
+
+
+
+async function loadEarnings() {
+    try {
+        const response = await makeRequest('/api/earnings');
+        if (!response.ok) throw new Error('Erro na requisição');
+        
+        const data = await response.json();
+        document.getElementById('totalEarnings').textContent = 
+            `R$ ${data.monthly_earnings.toFixed(2).replace('.', ',')}`;
+    } catch (error) {
+        console.error('Erro ao carregar ganhos:', error);
+        document.getElementById('totalEarnings').textContent = 'R$ 0,00';
+    }
+}
+
+async function loadMechanicRating() {
+    try {
+        const response = await makeRequest('/api/mechanic-rating');
+        if (!response.ok) throw new Error('Erro na requisição');
+        
+        const data = await response.json();
+        document.getElementById('mechanicRating').textContent = data.average_rating.toFixed(1);
+    } catch (error) {
+        console.error('Erro ao carregar avaliação:', error);
+        document.getElementById('mechanicRating').textContent = '0.0';
     }
 }
 
 async function acceptCall(callId) {
     try {
-        const response = await fetch(`/api/accept-call/${callId}`, {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            }
+        const response = await makeRequest(`/api/accept-call/${callId}`, {
+            method: 'POST'
         });
         
-        const result = await response.json();
-        if (result.success) {
-            alert('Chamado aceito! O cliente foi notificado.');
-            loadEmergencyCalls();
-            loadClients();
+        if (response.ok) {
+            const result = await response.json();
+            showNotification(result.message || 'Chamado aceito com sucesso!', 'success');
+            
+            // Recarregar todas as seções relevantes
+            await loadEmergencyCalls();
+            
+            // Recarregar a página para atualizar a lista de clientes
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+            
+            // Mostrar notificação adicional sobre o novo cliente
+            if (result.client) {
+                setTimeout(() => {
+                    showNotification(`💬 ${result.client.name} agora está disponível para chat`, 'info');
+                }, 1500);
+            }
+        } else {
+            const error = await response.json();
+            showNotification(error.error || 'Erro ao aceitar chamado', 'error');
         }
     } catch (error) {
         console.error('Erro ao aceitar chamado:', error);
+        showNotification('Erro ao aceitar chamado', 'error');
     }
 }
 
-function editServicePrice(serviceId) {
-    const modal = document.createElement('div');
-    modal.className = 'service-modal';
-    modal.innerHTML = `
-        <div class="service-modal-content">
-            <div class="modal-header">
-                <h3>Editar Preço do Serviço</h3>
-                <button type="button" onclick="closeServiceModal()"><i class="fas fa-times"></i></button>
-            </div>
-            <form onsubmit="updateServicePrice(event, ${serviceId})">
-                <div class="form-group">
-                    <label>Novo Preço (R$)</label>
-                    <input type="number" id="newPrice" step="0.01" min="0" placeholder="0.00" required>
-                    <small class="form-help">Digite o preço que você deseja cobrar por este serviço</small>
-                </div>
-                <button type="submit" class="btn-save">
-                    <i class="fas fa-save"></i> Atualizar Preço
-                </button>
-            </form>
-        </div>
-    `;
-    document.body.appendChild(modal);
-    setTimeout(() => modal.classList.add('show'), 10);
+function showServiceModal(serviceId = null) {
+    currentServiceId = serviceId;
+    const modal = new bootstrap.Modal(document.getElementById('serviceModal'));
+    
+    if (serviceId) {
+        document.querySelector('.modal-title').textContent = 'Editar Serviço';
+        loadServiceData(serviceId);
+    } else {
+        document.querySelector('.modal-title').textContent = 'Novo Serviço';
+        document.getElementById('serviceForm').reset();
+    }
+    
+    modal.show();
 }
 
-async function updateServicePrice(event, serviceId) {
-    event.preventDefault();
-    
-    const submitBtn = event.target.querySelector('button[type="submit"]');
-    const originalText = submitBtn.innerHTML;
-    
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Atualizando...';
-    
-    const price = parseFloat(document.getElementById('newPrice').value);
-    
+async function loadServiceData(serviceId) {
     try {
-        const response = await fetch('/api/mechanic/service/update', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
-            body: JSON.stringify({ 
-                default_service_id: serviceId,
-                price: price 
-            })
-        });
+        const response = await makeRequest('/api/mechanic-services');
+        const services = await response.json();
+        const service = services.find(s => s.id == serviceId);
         
-        const result = await response.json();
-        if (result.success) {
-            alert('Preço atualizado com sucesso!');
-            closeServiceModal();
-            loadServices();
-        } else {
-            alert('Erro ao atualizar preço: ' + (result.message || 'Erro desconhecido'));
+        if (service) {
+            document.getElementById('serviceName').value = service.name;
+            document.getElementById('serviceDescription').value = service.description || '';
+            document.getElementById('servicePrice').value = service.price;
+            document.getElementById('serviceIcon').value = service.icon;
         }
     } catch (error) {
-        console.error('Erro ao atualizar preço:', error);
-        alert('Erro ao atualizar preço. Tente novamente.');
-    } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalText;
+        console.error('Erro ao carregar dados do serviço:', error);
     }
 }
 
-function showAddServiceModal() {
-    const modal = document.createElement('div');
-    modal.className = 'service-modal';
-    modal.innerHTML = `
-        <div class="service-modal-content">
-            <div class="modal-header">
-                <h3>Adicionar Serviço</h3>
-                <button type="button" onclick="closeServiceModal()"><i class="fas fa-times"></i></button>
-            </div>
-            <form onsubmit="saveService(event)">
-                <div class="form-group">
-                    <label>Nome do Serviço</label>
-                    <input type="text" id="serviceName" placeholder="Ex: Troca de óleo" required>
-                </div>
-                <div class="form-group">
-                    <label>Descrição</label>
-                    <textarea id="serviceDescription" rows="3" placeholder="Descreva o serviço oferecido..."></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Preço (R$)</label>
-                    <input type="number" id="servicePrice" step="0.01" min="0" placeholder="0.00" required>
-                </div>
-                <div class="form-group">
-                    <label>Ícone</label>
-                    <select id="serviceIcon" required>
-                        <option value="">Selecione um ícone</option>
-                        <option value="fas fa-wrench">🔧 Chave Inglesa</option>
-                        <option value="fas fa-car">🚗 Carro</option>
-                        <option value="fas fa-cog">⚙️ Engrenagem</option>
-                        <option value="fas fa-bolt">⚡ Elétrica</option>
-                        <option value="fas fa-oil-can">🛢️ Óleo</option>
-                        <option value="fas fa-tire">🛵 Pneus</option>
-                        <option value="fas fa-battery-full">🔋 Bateria</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn-save">
-                    <i class="fas fa-save"></i> Salvar Serviço
-                </button>
-            </form>
-        </div>
-    `;
-    document.body.appendChild(modal);
-    setTimeout(() => modal.classList.add('show'), 10);
-}
-
-function closeServiceModal() {
-    const modal = document.querySelector('.service-modal');
-    if (modal) {
-        modal.classList.remove('show');
-        setTimeout(() => modal.remove(), 300);
-    }
-}
-
-async function saveService(event) {
-    event.preventDefault();
-    
-    const submitBtn = event.target.querySelector('button[type="submit"]');
-    const originalText = submitBtn.innerHTML;
-    
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
+document.getElementById('serviceForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
     
     const data = {
         name: document.getElementById('serviceName').value,
         description: document.getElementById('serviceDescription').value,
-        price: parseFloat(document.getElementById('servicePrice').value),
+        price: document.getElementById('servicePrice').value,
         icon: document.getElementById('serviceIcon').value
     };
     
     try {
-        const response = await fetch('/api/mechanic-services', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
+        const url = currentServiceId ? `/api/mechanic-services/${currentServiceId}` : '/api/mechanic-services';
+        const method = currentServiceId ? 'PUT' : 'POST';
+        
+        const response = await makeRequest(url, {
+            method: method,
             body: JSON.stringify(data)
         });
         
-        const result = await response.json();
-        if (result.success) {
-            alert('Serviço adicionado com sucesso!');
-            closeServiceModal();
+        if (response.ok) {
+            showNotification(currentServiceId ? 'Serviço atualizado!' : 'Serviço criado!', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('serviceModal')).hide();
             loadServices();
-        } else {
-            alert('Erro ao adicionar serviço: ' + (result.message || 'Erro desconhecido'));
         }
     } catch (error) {
         console.error('Erro ao salvar serviço:', error);
-        alert('Erro ao salvar serviço. Tente novamente.');
-    } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalText;
+        showNotification('Erro ao salvar serviço', 'error');
     }
+});
+
+function editService(serviceId) {
+    showServiceModal(serviceId);
 }
 
-async function selectClient(id, name) {
-    selectedClientId = id;
-    currentClientId = id;
-    document.getElementById('clientName').textContent = name;
-    document.getElementById('chatArea').style.display = 'block';
-    document.querySelector('.view-client-btn').style.display = 'inline-block';
-    document.querySelector('.btn-complete-call').style.display = 'inline-block';
+function editServicePrice(serviceId, serviceName, currentPrice) {
+    const newPrice = prompt(`Editar preço do serviço "${serviceName}":\n\nPreço atual: R$ ${currentPrice.toFixed(2).replace('.', ',')}\n\nNovo preço (apenas números):`, currentPrice.toFixed(2));
     
-    await loadMessages(id);
-}
-
-async function loadMessages(clientId) {
-    try {
-        const response = await fetch(`/api/messages/${clientId}`);
-        const messages = await response.json();
-        
-        let html = '';
-        messages.forEach(message => {
-            const messageClass = message.is_mine ? 'sent' : 'received';
-            html += `
-                <div class="message ${messageClass}">
-                    <p>${message.message}</p>
-                    <span class="time">${message.time}</span>
-                </div>
-            `;
-        });
-        
-        document.getElementById('chatMessages').innerHTML = html;
-        document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
-    } catch (error) {
-        console.error('Erro ao carregar mensagens:', error);
-    }
-}
-
-async function sendMessage(event) {
-    event.preventDefault();
+    if (newPrice === null || newPrice === '') return;
     
-    if (!selectedClientId) {
-        alert('Selecione um cliente primeiro');
+    const price = parseFloat(newPrice.replace(',', '.'));
+    
+    if (isNaN(price) || price < 0) {
+        showNotification('Preço inválido', 'error');
         return;
     }
     
-    const input = document.getElementById('messageInput');
-    const message = input.value.trim();
-    if (!message) return;
-    
+    updateServicePrice(serviceId, price);
+}
+
+async function updateServicePrice(serviceId, price) {
     try {
-        const response = await fetch('/api/messages', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
+        const response = await makeRequest(`/api/mechanic-services/${serviceId}`, {
+            method: 'PUT',
             body: JSON.stringify({
-                receiver_id: selectedClientId,
-                message: message
+                price: price
             })
         });
         
         if (response.ok) {
-            const messageData = await response.json();
-            const messagesContainer = document.getElementById('chatMessages');
-            
-            messagesContainer.innerHTML += `
-                <div class="message sent">
-                    <p>${messageData.message}</p>
-                    <span class="time">${messageData.time}</span>
+            showNotification('Preço atualizado com sucesso!', 'success');
+            loadServices();
+        } else {
+            showNotification('Erro ao atualizar preço', 'error');
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+        showNotification('Erro ao atualizar preço', 'error');
+    }
+}
+
+function deleteService(serviceId, serviceName) {
+    if (!confirm(`Tem certeza que deseja excluir o serviço "${serviceName}"?\n\nEsta ação não pode ser desfeita.`)) {
+        return;
+    }
+    
+    removeService(serviceId);
+}
+
+async function removeService(serviceId) {
+    try {
+        const response = await makeRequest(`/api/mechanic-services/${serviceId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            showNotification('Serviço excluído com sucesso!', 'success');
+            loadServices();
+        } else {
+            showNotification('Erro ao excluir serviço', 'error');
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+        showNotification('Erro ao excluir serviço', 'error');
+    }
+}
+
+async function openChat(clientId, clientName) {
+    currentClientId = clientId;
+    
+    const chatArea = document.getElementById('chatArea');
+    chatArea.innerHTML = `
+        <div class="chat-header">
+            <div class="client-info">
+                <div class="client-avatar">${clientName.charAt(0)}</div>
+                <div>
+                    <h4>${clientName}</h4>
+                    <span class="status">Online</span>
                 </div>
-            `;
-            
+            </div>
+            <div class="chat-actions">
+                <button class="profile-btn" onclick="openClientProfile(${clientId})" title="Ver perfil do cliente">
+                    <i class="fas fa-user"></i>
+                </button>
+                <button class="close-chat" onclick="closeChat()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="messages-area" id="messagesArea">
+            <div class="loading">Carregando mensagens...</div>
+        </div>
+        
+        <div class="message-input">
+            <form onsubmit="sendChatMessage(event)">
+                <div class="input-group">
+                    <input type="text" id="messageInput" placeholder="Digite sua mensagem..." required>
+                    <button type="submit">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    `;
+    
+    loadChatMessages(clientId);
+}
+
+async function loadChatMessages(clientId) {
+    try {
+        const response = await makeRequest(`/api/chat-messages/${clientId}`);
+        
+        if (!response.ok) {
+            throw new Error(`Erro ${response.status}`);
+        }
+        
+        const messages = await response.json();
+        
+        const container = document.getElementById('messagesArea');
+        if (!container) return;
+        
+        if (!Array.isArray(messages) || messages.length === 0) {
+            container.innerHTML = '<div class="empty-messages"><p>Nenhuma mensagem ainda</p><small>Inicie a conversa</small></div>';
+            return;
+        }
+        
+        container.innerHTML = messages.map(message => `
+            <div class="message ${message.is_mine ? 'sent' : 'received'}">
+                <div class="message-content">
+                    <p>${message.content}</p>
+                    <span class="time" data-time="${message.created_at}">${formatRealTime(message.created_at)}</span>
+                </div>
+            </div>
+        `).join('');
+        
+        container.scrollTop = container.scrollHeight;
+        
+        // Garantir que o scroll funcione
+        setTimeout(() => {
+            container.scrollTop = container.scrollHeight;
+        }, 100);
+    } catch (error) {
+        console.error('Erro ao carregar mensagens:', error);
+        const container = document.getElementById('messagesArea');
+        if (container) {
+            container.innerHTML = '<div class="error-state">Erro ao carregar mensagens</div>';
+        }
+    }
+}
+
+async function sendChatMessage(event) {
+    event.preventDefault();
+    
+    const input = document.getElementById('messageInput');
+    const content = input.value.trim();
+    if (!content) return;
+    
+    try {
+        const response = await makeRequest('/api/chat-messages', {
+            method: 'POST',
+            body: JSON.stringify({
+                receiver_id: currentClientId,
+                content: content
+            })
+        });
+        
+        if (response.ok) {
             input.value = '';
-            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            loadChatMessages(currentClientId);
+        } else {
+            showNotification('Erro ao enviar mensagem', 'error');
         }
     } catch (error) {
         console.error('Erro ao enviar mensagem:', error);
+        showNotification('Erro ao enviar mensagem', 'error');
     }
 }
 
 function closeChat() {
-    document.getElementById('chatArea').style.display = 'none';
-    selectedClientId = null;
     currentClientId = null;
-    document.querySelector('.view-client-btn').style.display = 'none';
-    document.querySelector('.btn-complete-call').style.display = 'none';
-}
-
-async function viewClientProfile() {
-    if (!currentClientId) {
-        alert('Selecione um cliente primeiro');
-        return;
-    }
-    
-    try {
-        const response = await fetch(`/api/client-profile/${currentClientId}`);
-        const client = await response.json();
-        
-        showClientProfile(client);
-    } catch (error) {
-        console.error('Erro ao carregar perfil do cliente:', error);
-        alert('Erro ao carregar perfil do cliente');
-    }
-}
-
-function showClientProfile(client) {
-    const modal = document.createElement('div');
-    modal.className = 'client-profile-modal';
-    modal.innerHTML = `
-        <div class="client-profile-content">
-            <div class="profile-header">
-                <div class="client-avatar-large">
-                    <i class="fas fa-user"></i>
-                </div>
-                <div class="client-info">
-                    <h2>${client.name}</h2>
-                    <p>Cliente desde ${client.created_at}</p>
-                </div>
-                <button class="close-modal" onclick="closeClientModal()">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            
-            <div class="profile-body">
-                <div class="info-section">
-                    <h3><i class="fas fa-user"></i> Informações Pessoais</h3>
-                    <div class="info-grid">
-                        <div class="info-item">
-                            <label>Nome:</label>
-                            <span>${client.name}</span>
-                        </div>
-                        <div class="info-item">
-                            <label>Email:</label>
-                            <span>${client.email}</span>
-                        </div>
-                        <div class="info-item">
-                            <label>Telefone:</label>
-                            <span>${client.phone || 'Não informado'}</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="vehicle-section">
-                    <h3><i class="fas fa-car"></i> Veículo</h3>
-                    <div class="vehicle-info">
-                        ${client.car_model ? `
-                            <div class="vehicle-card">
-                                <div class="vehicle-icon">
-                                    <i class="fas fa-car"></i>
-                                </div>
-                                <div class="vehicle-details">
-                                    <h4>${client.car_model}</h4>
-                                    <p>Ano: ${client.car_year || 'Não informado'}</p>
-                                </div>
-                            </div>
-                        ` : `
-                            <div class="no-vehicle">
-                                <i class="fas fa-exclamation-triangle"></i>
-                                <p>Cliente não cadastrou veículo</p>
-                            </div>
-                        `}
-                    </div>
-                </div>
-                
-                <div class="actions-section">
-                    <h3><i class="fas fa-tools"></i> Ações</h3>
-                    <div class="action-buttons">
-                        <button class="btn-add-service" onclick="showAddServiceToCart(${client.id})">
-                            <i class="fas fa-plus"></i> Adicionar Serviço ao Carrinho
-                        </button>
-                        <button class="btn-view-cart" onclick="viewClientCart(${client.id})">
-                            <i class="fas fa-shopping-cart"></i> Ver Carrinho do Cliente
-                        </button>
-                    </div>
-                </div>
-            </div>
+    document.getElementById('chatArea').innerHTML = `
+        <div class="chat-placeholder">
+            <i class="fas fa-comments"></i>
+            <h3>Selecione um cliente</h3>
+            <p>Aceite um chamado para conversar com clientes</p>
         </div>
     `;
-    
-    document.body.appendChild(modal);
-    setTimeout(() => modal.classList.add('show'), 10);
 }
 
-function closeClientModal() {
-    const modal = document.querySelector('.client-profile-modal');
-    if (modal) {
-        modal.classList.remove('show');
-        setTimeout(() => modal.remove(), 300);
-    }
+function openClientProfile(clientId) {
+    window.open(`/mechanic/client-profile/${clientId}`, '_blank');
 }
 
-async function showAddServiceToCart(clientId) {
-    try {
-        const response = await fetch('/api/mechanic/services');
-        const services = await response.json();
-        
-        const modal = document.createElement('div');
-        modal.className = 'service-modal';
-        modal.innerHTML = `
-            <div class="service-modal-content">
-                <div class="modal-header">
-                    <h3>Adicionar Serviço ao Carrinho</h3>
-                    <button type="button" onclick="closeServiceModal()"><i class="fas fa-times"></i></button>
-                </div>
-                <div class="services-list">
-                    ${services.map(service => `
-                        <div class="service-item" onclick="addServiceToCart(${clientId}, ${service.id})">
-                            <div class="service-icon-small">
-                                <i class="${service.icon}"></i>
-                            </div>
-                            <div class="service-details">
-                                <h5>${service.name}</h5>
-                                <p>${service.description}</p>
-                                <span class="service-price">R$ ${parseFloat(service.price).toFixed(2).replace('.', ',')}</span>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-        `;
-        document.body.appendChild(modal);
-        setTimeout(() => modal.classList.add('show'), 10);
-    } catch (error) {
-        console.error('Erro ao carregar serviços:', error);
-        alert('Erro ao carregar serviços');
-    }
-}
-
-async function addServiceToCart(clientId, serviceId) {
-    try {
-        const response = await fetch('/api/mechanic/add-to-cart', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
-            body: JSON.stringify({
-                client_id: clientId,
-                default_service_id: serviceId,
-                quantity: 1
-            })
+function formatRealTime(dateString) {
+    if (!dateString) {
+        return new Date().toLocaleTimeString('pt-BR', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
         });
-        
-        const result = await response.json();
-        if (result.success) {
-            alert('Serviço adicionado ao carrinho do cliente!');
-            closeServiceModal();
-        }
-    } catch (error) {
-        console.error('Erro ao adicionar serviço:', error);
-        alert('Erro ao adicionar serviço ao carrinho');
-    }
-}
-
-async function viewClientCart(clientId) {
-    try {
-        const response = await fetch(`/api/client-cart/${clientId}`);
-        const cart = await response.json();
-        
-        const modal = document.createElement('div');
-        modal.className = 'service-modal';
-        
-        let cartHtml = '';
-        let total = 0;
-        
-        if (Object.keys(cart).length === 0) {
-            cartHtml = '<div class="empty-cart"><i class="fas fa-shopping-cart"></i><p>Carrinho vazio</p></div>';
-        } else {
-            cartHtml = '<div class="cart-items">';
-            Object.values(cart).forEach(item => {
-                const itemTotal = item.price * item.quantity;
-                total += itemTotal;
-                cartHtml += `
-                    <div class="cart-item">
-                        <div class="item-icon">
-                            <i class="${item.icon}"></i>
-                        </div>
-                        <div class="item-details">
-                            <h5>${item.name}</h5>
-                            <p>${item.description}</p>
-                            <span class="item-price">R$ ${parseFloat(item.price).toFixed(2).replace('.', ',')} x ${item.quantity}</span>
-                        </div>
-                        <div class="item-total">
-                            R$ ${itemTotal.toFixed(2).replace('.', ',')}
-                        </div>
-                    </div>
-                `;
-            });
-            cartHtml += `</div><div class="cart-total">Total: R$ ${total.toFixed(2).replace('.', ',')}</div>`;
-        }
-        
-        modal.innerHTML = `
-            <div class="service-modal-content">
-                <div class="modal-header">
-                    <h3>Carrinho do Cliente</h3>
-                    <button type="button" onclick="closeServiceModal()"><i class="fas fa-times"></i></button>
-                </div>
-                ${cartHtml}
-            </div>
-        `;
-        
-        document.body.appendChild(modal);
-        setTimeout(() => modal.classList.add('show'), 10);
-    } catch (error) {
-        console.error('Erro ao carregar carrinho:', error);
-        alert('Erro ao carregar carrinho do cliente');
-    }
-}
-
-async function completeCall() {
-    if (!currentClientId) {
-        alert('Selecione um cliente primeiro');
-        return;
     }
     
-    if (confirm('Tem certeza que deseja finalizar este chamado?')) {
-        try {
-            const response = await fetch('/api/complete-call', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                },
-                body: JSON.stringify({
-                    client_id: currentClientId
-                })
-            });
-            
-            const result = await response.json();
-            if (result.success) {
-                alert('Chamado finalizado! O cliente receberá uma tela de avaliação.');
-                closeChat();
-                loadClients();
-            }
-        } catch (error) {
-            console.error('Erro ao finalizar chamado:', error);
-            alert('Erro ao finalizar chamado');
-        }
+    const date = new Date(dateString);
+    
+    // Verificar se a data é válida
+    if (isNaN(date.getTime())) {
+        return new Date().toLocaleTimeString('pt-BR', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+        });
     }
+    
+    const now = new Date();
+    
+    // Se for hoje, mostrar apenas a hora
+    if (date.toDateString() === now.toDateString()) {
+        return date.toLocaleTimeString('pt-BR', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+        });
+    }
+    
+    // Se for ontem
+    const yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (date.toDateString() === yesterday.toDateString()) {
+        return 'Ontem ' + date.toLocaleTimeString('pt-BR', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+        });
+    }
+    
+    // Para datas mais antigas, mostrar data e hora
+    return date.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
 }
+
+function startTimeUpdater() {
+    // Atualizar horários a cada minuto
+    setInterval(() => {
+        const timeElements = document.querySelectorAll('.time');
+        timeElements.forEach(element => {
+            const originalTime = element.getAttribute('data-time');
+            if (originalTime) {
+                element.textContent = formatRealTime(originalTime);
+            }
+        });
+    }, 60000); // 1 minuto
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.innerHTML = `
+        <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(notification);
+    setTimeout(() => notification.classList.add('show'), 10);
+    
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+// Função para debug manual
+window.debugChatClients = function() {
+    console.log('Debug manual dos clientes do chat');
+    loadChatClients();
+};
+
+window.testAuth = function() {
+    console.log('Testando autenticação');
+    testConnection();
+};
 </script>
 
 <style>
 .mechanic-dashboard {
-    background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+    background: linear-gradient(135deg, #000 0%, #1a1a1a 100%);
     min-height: 100vh;
-    color: #ffffff;
+    color: #fff;
 }
 
 .dashboard-header {
@@ -816,48 +1002,49 @@ async function completeCall() {
 .brand-section {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 1.5rem;
 }
 
-.logo-img {
-    width: 50px;
-    height: 50px;
+.logo {
+    width: 80px;
+    height: 80px;
     object-fit: contain;
-    filter: drop-shadow(0 2px 8px rgba(255, 215, 0, 0.3));
 }
 
-.user-info h1 {
+.welcome h1 {
     color: #FFD700;
-    font-size: 1.5rem;
+    font-size: 1.8rem;
+    font-weight: 700;
     margin: 0;
 }
 
-.user-info p {
-    color: #ffffff;
-    opacity: 0.8;
-    margin: 0;
-    font-size: 0.9rem;
+.role {
+    background: linear-gradient(45deg, #FFD700, #FFA500);
+    color: #000;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
 }
 
 .header-actions {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 2rem;
 }
 
-.status-indicator {
+.status {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     background: rgba(40, 167, 69, 0.1);
     border: 1px solid rgba(40, 167, 69, 0.3);
-    border-radius: 25px;
+    border-radius: 20px;
     padding: 0.5rem 1rem;
     color: #28a745;
-    font-size: 0.9rem;
 }
 
-.online-dot {
+.dot {
     width: 8px;
     height: 8px;
     background: #28a745;
@@ -865,31 +1052,34 @@ async function completeCall() {
     animation: pulse 2s infinite;
 }
 
-@keyframes pulse {
-    0% { opacity: 1; }
-    50% { opacity: 0.5; }
-    100% { opacity: 1; }
-}
-
 .profile-btn {
-    width: 45px;
-    height: 45px;
-    background: linear-gradient(45deg, #FFD700, #FFA500);
+    background: none;
     border: none;
-    border-radius: 50%;
-    color: #000;
     cursor: pointer;
-    transition: all 0.3s ease;
 }
 
-.profile-btn:hover {
-    transform: scale(1.1);
+.avatar {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(45deg, #FFD700, #FFA500);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+    overflow: hidden;
 }
 
-.stats-section {
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1.5rem;
+    gap: 2rem;
     margin: 2rem 0;
 }
 
@@ -897,53 +1087,79 @@ async function completeCall() {
     background: linear-gradient(145deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.05));
     border: 1px solid rgba(255, 215, 0, 0.3);
     border-radius: 15px;
-    padding: 1.5rem;
+    padding: 2rem;
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 1.5rem;
     transition: all 0.3s ease;
 }
 
 .stat-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(255, 215, 0, 0.2);
+    box-shadow: 0 15px 30px rgba(255, 215, 0, 0.2);
 }
 
 .stat-icon {
     width: 60px;
     height: 60px;
-    background: linear-gradient(45deg, #FFD700, #FFA500);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.5rem;
+}
+
+.stat-icon.earnings {
+    background: linear-gradient(45deg, #FFD700, #FFA500);
     color: #000;
 }
 
-.stat-info h3 {
-    color: #FFD700;
-    margin: 0 0 0.5rem 0;
-    font-size: 1.1rem;
+.stat-icon.calls {
+    background: linear-gradient(45deg, #dc3545, #c82333);
+    color: white;
 }
 
-.stat-info p {
-    color: #ffffff;
+.stat-icon.services {
+    background: linear-gradient(45deg, #007bff, #0056b3);
+    color: white;
+}
+
+.stat-icon.rating {
+    background: linear-gradient(45deg, #ffc107, #e0a800);
+    color: #000;
+}
+
+.stat-content h3 {
+    color: #FFD700;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.stat-content p {
+    color: #fff;
     opacity: 0.8;
     margin: 0;
 }
 
-.main-content {
+.dashboard-grid {
     display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
     gap: 2rem;
     margin-bottom: 2rem;
 }
 
-.content-card {
+.dashboard-card {
     background: linear-gradient(145deg, rgba(255, 215, 0, 0.08), rgba(255, 215, 0, 0.03));
     border: 1px solid rgba(255, 215, 0, 0.3);
     border-radius: 20px;
     overflow: hidden;
+}
+
+.chat-card {
+    grid-column: 1 / -1;
+    min-height: 500px;
 }
 
 .card-header {
@@ -957,276 +1173,577 @@ async function completeCall() {
 
 .card-header h2 {
     color: #FFD700;
-    margin: 0;
     font-size: 1.3rem;
     font-weight: 600;
-}
-
-.btn-add-service {
-    background: linear-gradient(45deg, #FFD700, #FFA500);
-    color: #000;
-    border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 25px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
+    margin: 0;
     display: flex;
     align-items: center;
     gap: 0.5rem;
 }
 
-.btn-add-service:hover {
+.refresh-btn, .add-btn {
+    background: linear-gradient(45deg, #FFD700, #FFA500);
+    color: #000;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.refresh-btn:hover, .add-btn:hover {
     transform: translateY(-2px);
     box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
 }
 
-.card-body {
+.card-content {
+    padding: 1.5rem;
+}
+
+.loading, .empty-state, .error-state {
+    text-align: center;
     padding: 2rem;
+    color: #fff;
+    opacity: 0.7;
 }
 
-.calls-grid {
-    display: grid;
-    gap: 1rem;
+.empty-state i {
+    font-size: 3rem;
+    color: #FFD700;
+    margin-bottom: 1rem;
 }
 
-.call-card {
+.error-state {
+    color: #dc3545;
+}
+
+.emergency-card {
     background: rgba(255, 215, 0, 0.05);
     border: 1px solid rgba(255, 215, 0, 0.2);
-    border-radius: 15px;
+    border-radius: 10px;
     padding: 1.5rem;
+    margin-bottom: 1rem;
     transition: all 0.3s ease;
 }
 
-.call-card.urgent {
+.emergency-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.emergency-card.high {
     border-color: #dc3545;
     background: rgba(220, 53, 69, 0.05);
 }
 
-.call-card.medium {
-    border-color: #ffc107;
-    background: rgba(255, 193, 7, 0.05);
-}
-
-.call-header {
+.emergency-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 1rem;
 }
 
-.call-header h4 {
-    color: #FFD700;
-    margin: 0;
-}
-
-.urgency-badge {
+.urgency {
     padding: 0.25rem 0.75rem;
     border-radius: 15px;
     font-size: 0.8rem;
     font-weight: bold;
 }
 
-.urgency-badge.urgent {
+.urgency.high {
     background: #dc3545;
     color: white;
 }
 
-.urgency-badge.medium {
+.urgency.medium {
     background: #ffc107;
     color: #000;
 }
 
-.urgency-badge.low {
+.urgency.low {
     background: #28a745;
     color: white;
 }
 
-.call-body p {
-    color: #ffffff;
+.time {
+    color: #fff;
+    opacity: 0.7;
+    font-size: 0.9rem;
+}
+
+.emergency-card h4 {
+    color: #FFD700;
+    margin-bottom: 0.5rem;
+}
+
+.emergency-card p {
+    color: #fff;
+    opacity: 0.9;
     margin-bottom: 1rem;
 }
 
-.call-info {
+.client-info {
     display: flex;
     gap: 1rem;
     margin-bottom: 1rem;
-    flex-wrap: wrap;
 }
 
-.call-info span {
-    color: #ffffff;
-    opacity: 0.8;
-    font-size: 0.9rem;
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-}
-
-.call-info i {
-    color: #FFD700;
-}
-
-.btn-accept {
-    background: linear-gradient(45deg, #28a745, #1e7e34);
-    color: white;
-    border: none;
-    padding: 0.75rem 1.5rem;
-    border-radius: 25px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
+.client-info span {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    color: #fff;
+    opacity: 0.8;
+    font-size: 0.9rem;
 }
 
-.btn-accept:hover {
+.client-info i {
+    color: #FFD700;
+}
+
+.accept-btn {
+    width: 100%;
+    background: linear-gradient(45deg, #28a745, #1e7e34);
+    color: white;
+    border: none;
+    padding: 0.75rem;
+    border-radius: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.accept-btn:hover {
     transform: translateY(-2px);
     box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
 }
 
 .services-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 1.5rem;
 }
 
+@media (max-width: 1200px) {
+    .services-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .services-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 .service-card {
-    background: rgba(255, 215, 0, 0.05);
-    border: 1px solid rgba(255, 215, 0, 0.2);
-    border-radius: 15px;
-    padding: 1.5rem;
-    transition: all 0.3s ease;
     position: relative;
-    cursor: pointer;
+    background: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    border-radius: 20px;
+    padding: 0;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    animation: slideInUp 0.6s ease-out forwards;
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+@keyframes slideInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .service-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(255, 215, 0, 0.2);
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(255, 215, 0, 0.3);
+    border-color: #FFD700;
 }
 
-.service-icon {
-    width: 60px;
-    height: 60px;
-    background: linear-gradient(45deg, #FFD700, #FFA500);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    color: #000;
-    margin-bottom: 1rem;
-}
-
-.service-info h4 {
-    color: #FFD700;
-    margin: 0 0 0.5rem 0;
-}
-
-.service-info p {
-    color: #ffffff;
-    opacity: 0.8;
-    margin: 0 0 1rem 0;
-    font-size: 0.9rem;
-}
-
-.service-info .price {
-    color: #FFD700;
-    font-weight: bold;
-    font-size: 1.1rem;
-}
-
-.service-actions {
+.service-status {
     position: absolute;
     top: 1rem;
     right: 1rem;
+    z-index: 2;
 }
 
-.edit-btn {
-    width: 35px;
-    height: 35px;
-    background: rgba(255, 215, 0, 0.1);
-    border: 1px solid rgba(255, 215, 0, 0.3);
+.status-indicator {
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    color: #FFD700;
-    cursor: pointer;
-    transition: all 0.3s ease;
+    background: #10b981;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    animation: pulse-status 2s infinite;
+}
+
+@keyframes pulse-status {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.1); }
+}
+
+.service-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    border-radius: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-}
-
-.edit-btn:hover {
-    background: #FFD700;
     color: #000;
+    font-size: 2rem;
+    margin: 2rem auto 1.5rem;
+    box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+    position: relative;
 }
 
-.chat-container {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    min-height: 400px;
-    border: 1px solid rgba(255, 215, 0, 0.2);
-    border-radius: 15px;
-    overflow: hidden;
+.service-icon::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(135deg, #FFD700, #FFA500, #FFD700);
+    border-radius: 22px;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
 }
 
-.clients-list {
-    background: rgba(255, 215, 0, 0.03);
-    padding: 1rem;
-    border-right: 1px solid rgba(255, 215, 0, 0.2);
+.service-card:hover .service-icon::before {
+    opacity: 1;
+    animation: rotate 2s linear infinite;
 }
 
-.clients-list h4 {
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.service-content {
+    padding: 0 2rem 2rem;
+    text-align: center;
+}
+
+.service-content h4 {
     color: #FFD700;
-    margin-bottom: 1rem;
+    margin: 0 0 1rem 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.3;
 }
 
-.client-card {
+.service-content p {
+    color: #fff;
+    opacity: 0.8;
+    margin: 0 0 2rem 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.service-footer {
     display: flex;
+    justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    padding: 1rem;
+    padding: 1.5rem;
     background: rgba(255, 215, 0, 0.05);
-    border-radius: 10px;
-    margin-bottom: 0.5rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
+    border-top: 1px solid rgba(255, 215, 0, 0.2);
+    margin: 0 -2rem -2rem;
 }
 
-.client-card:hover {
-    background: rgba(255, 215, 0, 0.1);
+.service-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
 }
 
-.client-avatar {
-    width: 40px;
-    height: 40px;
-    background: linear-gradient(45deg, #007bff, #0056b3);
-    border-radius: 50%;
+.price-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.price-label {
+    color: #fff;
+    opacity: 0.7;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
+}
+
+.price-value {
+    color: #FFD700;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.edit-price-btn {
     display: flex;
     align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-weight: bold;
-}
-
-.client-info h5 {
-    color: #ffffff;
-    margin: 0 0 0.25rem 0;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
     font-size: 0.9rem;
 }
 
-.client-info p {
-    color: #ffffff;
-    opacity: 0.7;
-    margin: 0;
+.edit-price-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+}
+
+.edit-price-btn i {
     font-size: 0.8rem;
+}
+
+.delete-service-btn {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.delete-service-btn:hover {
+    transform: translateY(-2px) scale(1.1);
+    box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+}
+
+@media (max-width: 768px) {
+    .services-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .service-footer {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .edit-price-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .service-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .service-content {
+        padding: 0 1.5rem 1.5rem;
+    }
+    
+    .service-content h4 {
+        font-size: 1.1rem;
+    }
+    
+    .service-footer {
+        padding: 1rem;
+        margin: 0 -1.5rem -1.5rem;
+    }
+}
+
+.chat-interface {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    height: 600px;
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 
 .chat-area {
     display: flex;
     flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.clients-sidebar {
+    background: rgba(255, 215, 0, 0.03);
+    border-right: 1px solid rgba(255, 215, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+}
+
+.clients-header {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.clients-header h4 {
+    color: #FFD700;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.count {
+    background: linear-gradient(45deg, #FFD700, #FFA500);
+    color: #000;
+    padding: 0.25rem 0.5rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    min-width: 20px;
+    text-align: center;
+    animation: pulse 2s infinite;
+}
+
+.client-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 12px;
+    margin: 0.5rem;
+    position: relative;
+    border: 1px solid rgba(255, 215, 0, 0.1);
+    background: rgba(255, 215, 0, 0.02);
+}
+
+.client-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #FFD700, #FFA500);
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+    border-radius: 0 3px 3px 0;
+}
+
+.client-item:hover {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.05));
+    transform: translateX(3px);
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.2);
+    border-color: rgba(255, 215, 0, 0.3);
+}
+
+.client-item:hover::before {
+    transform: scaleY(1);
+}
+
+.client-avatar {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+}
+
+.client-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.client-info h5 {
+    color: #FFD700;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.client-info p {
+    color: #fff;
+    opacity: 0.8;
+    margin: 0;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.client-info small {
+    color: #28a745;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    background: #10b981;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
+    animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+.chat-area {
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #fff;
+    opacity: 0.6;
+}
+
+.chat-placeholder i {
+    font-size: 3rem;
+    color: #FFD700;
+    margin-bottom: 1rem;
 }
 
 .chat-header {
@@ -1238,721 +1755,337 @@ async function completeCall() {
     align-items: center;
 }
 
-.client-info {
+.chat-header .client-info {
     display: flex;
     align-items: center;
     gap: 1rem;
 }
 
-.client-info span {
+.chat-header h4 {
     color: #FFD700;
-    font-weight: 600;
+    margin: 0;
 }
 
-.view-client-btn {
-    background: rgba(255, 215, 0, 0.1);
-    border: 1px solid rgba(255, 215, 0, 0.3);
-    color: #FFD700;
-    padding: 0.5rem 1rem;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: all 0.3s ease;
+.status {
+    color: #28a745;
     font-size: 0.8rem;
 }
 
-.view-client-btn:hover {
+.profile-btn, .close-chat {
+    width: 35px;
+    height: 35px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-btn {
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    color: #FFD700;
+    margin-right: 0.5rem;
+}
+
+.profile-btn:hover {
     background: #FFD700;
     color: #000;
 }
 
-.chat-header button {
-    background: none;
-    border: none;
-    color: #dc3545;
-    cursor: pointer;
-    padding: 0.5rem;
-    border-radius: 50%;
-    transition: all 0.3s ease;
-}
-
-.chat-header button:hover {
-    background: rgba(220, 53, 69, 0.1);
-}
-
-.chat-messages {
-    flex: 1;
-    padding: 1rem;
-    overflow-y: auto;
-    max-height: 250px;
-}
-
-.message {
-    margin-bottom: 1rem;
-    display: flex;
-    flex-direction: column;
-}
-
-.message.sent {
-    align-items: flex-end;
-}
-
-.message.received {
-    align-items: flex-start;
-}
-
-.message p {
-    background: rgba(255, 215, 0, 0.1);
-    padding: 0.75rem 1rem;
-    border-radius: 15px;
-    margin: 0 0 0.25rem 0;
-    max-width: 70%;
-}
-
-.message.sent p {
-    background: linear-gradient(45deg, #FFD700, #FFA500);
-    color: #000;
-}
-
-.message .time {
-    font-size: 0.75rem;
-    opacity: 0.7;
-}
-
-.chat-input {
-    padding: 1rem;
-    border-top: 1px solid rgba(255, 215, 0, 0.2);
-}
-
-.chat-input form {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.chat-input input {
-    flex: 1;
-    padding: 0.75rem;
-    background: rgba(255, 215, 0, 0.05);
-    border: 1px solid rgba(255, 215, 0, 0.3);
-    border-radius: 25px;
-    color: #ffffff;
-    outline: none;
-}
-
-.chat-input input::placeholder {
-    color: rgba(255, 255, 255, 0.5);
-}
-
-.chat-input button {
-    width: 40px;
-    height: 40px;
-    background: linear-gradient(45deg, #FFD700, #FFA500);
-    border: none;
-    border-radius: 50%;
-    color: #000;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.chat-input button:hover {
-    transform: scale(1.1);
-}
-
-.service-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    opacity: 0;
-    transition: all 0.3s ease;
-}
-
-.service-modal.show {
-    opacity: 1;
-}
-
-.service-modal-content {
-    background: linear-gradient(145deg, rgba(255, 215, 0, 0.08), rgba(255, 215, 0, 0.03));
-    border: 1px solid rgba(255, 215, 0, 0.3);
-    border-radius: 20px;
-    padding: 2rem;
-    max-width: 500px;
-    width: 90%;
-}
-
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2rem;
-}
-
-.modal-header h3 {
-    color: #FFD700;
-    margin: 0;
-}
-
-.modal-header button {
-    background: none;
-    border: none;
-    color: #dc3545;
-    cursor: pointer;
-    padding: 0.5rem;
-    border-radius: 50%;
-}
-
-.form-group {
-    margin-bottom: 1.5rem;
-}
-
-.form-group label {
-    display: block;
-    color: #FFD700;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-}
-
-.form-group input,
-.form-group textarea,
-.form-group select {
-    width: 100%;
-    padding: 0.75rem;
-    background: rgba(255, 215, 0, 0.05);
-    border: 1px solid rgba(255, 215, 0, 0.3);
-    border-radius: 8px;
-    color: #ffffff;
-    outline: none;
-}
-
-.form-group input:focus,
-.form-group textarea:focus,
-.form-group select:focus {
-    border-color: #FFD700;
-    background: rgba(255, 215, 0, 0.1);
-}
-
-.btn-save {
-    width: 100%;
-    background: linear-gradient(45deg, #FFD700, #FFA500);
-    color: #000;
-    border: none;
-    padding: 1rem;
-    border-radius: 25px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.btn-save:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
-}
-
-.custom-price {
-    color: #28a745 !important;
-    font-weight: bold;
-}
-
-.default-price {
-    color: #FFD700;
-}
-
-.price-status {
-    display: block;
-    font-size: 0.75rem;
-    opacity: 0.8;
-    margin-top: 0.25rem;
-}
-
-.services-list {
-    max-height: 400px;
-    overflow-y: auto;
-}
-
-.service-item {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem;
-    background: rgba(255, 215, 0, 0.05);
-    border: 1px solid rgba(255, 215, 0, 0.2);
-    border-radius: 10px;
-    margin-bottom: 0.5rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.service-item:hover {
-    background: rgba(255, 215, 0, 0.1);
-    transform: translateY(-2px);
-}
-
-.service-icon-small {
-    width: 40px;
-    height: 40px;
-    background: linear-gradient(45deg, #FFD700, #FFA500);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #000;
-    font-size: 1.2rem;
-}
-
-.service-details h5 {
-    color: #FFD700;
-    margin: 0 0 0.25rem 0;
-    font-size: 1rem;
-}
-
-.service-details p {
-    color: #ffffff;
-    opacity: 0.8;
-    margin: 0 0 0.5rem 0;
-    font-size: 0.9rem;
-}
-
-.service-price {
-    color: #FFD700;
-    font-weight: bold;
-    font-size: 1.1rem;
-}
-
-.cart-items {
-    max-height: 300px;
-    overflow-y: auto;
-}
-
-.cart-item {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem;
-    background: rgba(255, 215, 0, 0.05);
-    border: 1px solid rgba(255, 215, 0, 0.2);
-    border-radius: 10px;
-    margin-bottom: 0.5rem;
-}
-
-.item-icon {
-    width: 40px;
-    height: 40px;
-    background: linear-gradient(45deg, #FFD700, #FFA500);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #000;
-    font-size: 1.2rem;
-}
-
-.item-details {
-    flex: 1;
-}
-
-.item-details h5 {
-    color: #FFD700;
-    margin: 0 0 0.25rem 0;
-    font-size: 1rem;
-}
-
-.item-details p {
-    color: #ffffff;
-    opacity: 0.8;
-    margin: 0 0 0.5rem 0;
-    font-size: 0.9rem;
-}
-
-.item-price {
-    color: #ffffff;
-    opacity: 0.9;
-    font-size: 0.9rem;
-}
-
-.item-total {
-    color: #FFD700;
-    font-weight: bold;
-    font-size: 1.1rem;
-}
-
-.cart-total {
-    text-align: center;
-    padding: 1rem;
-    background: rgba(255, 215, 0, 0.1);
-    border-radius: 10px;
-    margin-top: 1rem;
-    color: #FFD700;
-    font-size: 1.3rem;
-    font-weight: bold;
-}
-
-.empty-cart {
-    text-align: center;
-    padding: 3rem 2rem;
-    color: #ffffff;
-    opacity: 0.7;
-}
-
-.empty-cart i {
-    font-size: 3rem;
-    color: #FFD700;
-    margin-bottom: 1rem;
-}
-
-.form-help {
-    color: #ffffff;
-    opacity: 0.7;
-    font-size: 0.8rem;
-    margin-top: 0.5rem;
-    display: block;
-}
-
-.empty-state {
-    text-align: center;
-    padding: 3rem 2rem;
-    color: #ffffff;
-    opacity: 0.7;
-}
-
-.empty-state i {
-    font-size: 3rem;
-    color: #FFD700;
-    margin-bottom: 1rem;
-}
-
-.loading {
-    text-align: center;
-    color: #FFD700;
-    padding: 2rem;
-}
-
-.no-clients {
-    text-align: center;
-    color: #ffffff;
-    opacity: 0.8;
-    padding: 2rem;
-    background: rgba(255, 215, 0, 0.05);
-    border: 1px solid rgba(255, 215, 0, 0.2);
-    border-radius: 10px;
-    margin: 1rem 0;
-}
-
-.no-clients i {
-    font-size: 2rem;
-    color: #FFD700;
-    margin-bottom: 1rem;
-    display: block;
-}
-
-.no-clients p {
-    margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.4;
-}
-
-.dropdown-menu {
-    background: #000;
-    border: 1px solid #FFD700;
-    border-radius: 10px;
-}
-
-.dropdown-item {
-    color: #ffffff;
-    padding: 0.75rem 1rem;
-}
-
-.dropdown-item:hover {
-    background: rgba(255, 215, 0, 0.1);
-    color: #FFD700;
-}
-
-.client-profile-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    opacity: 0;
-    transition: all 0.3s ease;
-    padding: 1rem;
-}
-
-.client-profile-modal.show {
-    opacity: 1;
-}
-
-.client-profile-content {
-    background: linear-gradient(145deg, rgba(255, 215, 0, 0.08), rgba(255, 215, 0, 0.03));
-    border: 1px solid rgba(255, 215, 0, 0.3);
-    border-radius: 20px;
-    max-width: 600px;
-    width: 100%;
-    max-height: 80vh;
-    overflow-y: auto;
-    transform: scale(0.9);
-    transition: all 0.3s ease;
-}
-
-.client-profile-modal.show .client-profile-content {
-    transform: scale(1);
-}
-
-.client-profile-modal .profile-header {
-    background: rgba(255, 215, 0, 0.1);
-    padding: 2rem;
-    border-bottom: 1px solid rgba(255, 215, 0, 0.2);
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    position: relative;
-}
-
-.client-avatar-large {
-    width: 80px;
-    height: 80px;
-    background: linear-gradient(45deg, #007bff, #0056b3);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2rem;
-    color: white;
-}
-
-.client-profile-modal .client-info h2 {
-    color: #FFD700;
-    margin: 0 0 0.5rem 0;
-    font-size: 1.5rem;
-}
-
-.client-profile-modal .client-info p {
-    color: #ffffff;
-    opacity: 0.8;
-    margin: 0;
-}
-
-.client-profile-modal .close-modal {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    width: 40px;
-    height: 40px;
+.close-chat {
     background: rgba(220, 53, 69, 0.1);
     border: 1px solid rgba(220, 53, 69, 0.3);
-    border-radius: 50%;
     color: #dc3545;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
-.client-profile-modal .close-modal:hover {
+.close-chat:hover {
     background: #dc3545;
     color: white;
 }
 
-.client-profile-modal .profile-body {
-    padding: 2rem;
-}
-
-.info-section,
-.vehicle-section,
-.actions-section {
-    margin-bottom: 2rem;
-}
-
-.info-section h3,
-.vehicle-section h3,
-.actions-section h3 {
-    color: #FFD700;
-    margin-bottom: 1rem;
-    font-size: 1.2rem;
+.chat-actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
 }
 
-.info-grid {
-    display: grid;
-    gap: 1rem;
-}
-
-.info-item {
-    display: flex;
-    justify-content: space-between;
-    padding: 0.75rem;
-    background: rgba(255, 215, 0, 0.05);
-    border-radius: 8px;
-    border: 1px solid rgba(255, 215, 0, 0.2);
-}
-
-.info-item label {
-    color: #FFD700;
-    font-weight: 600;
-}
-
-.info-item span {
-    color: #ffffff;
-}
-
-.vehicle-card {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+.messages-area {
+    flex: 1;
     padding: 1.5rem;
-    background: rgba(255, 215, 0, 0.05);
-    border: 1px solid rgba(255, 215, 0, 0.2);
-    border-radius: 15px;
-}
-
-.vehicle-icon {
-    width: 60px;
-    height: 60px;
-    background: linear-gradient(45deg, #FFD700, #FFA500);
-    border-radius: 50%;
+    overflow-y: auto;
+    overflow-x: hidden;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    color: #000;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: calc(100% - 140px);
+    min-height: 300px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 215, 0, 0.3) transparent;
 }
 
-.vehicle-details h4 {
-    color: #FFD700;
+.messages-area::-webkit-scrollbar {
+    width: 6px;
+}
+
+.messages-area::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.messages-area::-webkit-scrollbar-thumb {
+    background: rgba(255, 215, 0, 0.3);
+    border-radius: 3px;
+}
+
+.messages-area::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 215, 0, 0.5);
+}
+
+.message {
+    display: flex;
+}
+
+.message.sent {
+    justify-content: flex-end;
+}
+
+.message.received {
+    justify-content: flex-start;
+}
+
+.message-content {
+    max-width: 70%;
+    padding: 0.75rem;
+    border-radius: 10px;
+}
+
+.message.sent .message-content {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: #000;
+    border-bottom-right-radius: 6px;
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+}
+
+.message.received .message-content {
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    color: #fff;
+}
+
+.message-content p {
     margin: 0 0 0.5rem 0;
 }
 
-.vehicle-details p {
-    color: #ffffff;
-    opacity: 0.8;
-    margin: 0;
-}
-
-.no-vehicle {
-    text-align: center;
-    padding: 2rem;
-    color: #ffffff;
+.time {
+    font-size: 0.7rem;
     opacity: 0.7;
 }
 
-.no-vehicle i {
-    font-size: 2rem;
-    color: #ffc107;
-    margin-bottom: 1rem;
+.message-input {
+    padding: 1rem;
+    border-top: 1px solid rgba(255, 215, 0, 0.2);
 }
 
-.action-buttons {
+.input-group {
     display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-}
-
-.btn-add-service,
-.btn-view-cart {
-    flex: 1;
-    min-width: 200px;
-    padding: 0.75rem 1rem;
-    border: none;
-    border-radius: 25px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     gap: 0.5rem;
 }
 
-.btn-add-service {
-    background: linear-gradient(45deg, #28a745, #1e7e34);
-    color: white;
+.input-group input {
+    flex: 1;
+    padding: 0.75rem;
+    background: rgba(255, 215, 0, 0.05);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    border-radius: 20px;
+    color: #fff;
+    outline: none;
 }
 
-.btn-view-cart {
+.input-group input:focus {
+    border-color: #FFD700;
+    background: rgba(255, 215, 0, 0.1);
+}
+
+.input-group button {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    border: none;
+    border-radius: 50%;
+    color: #000;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+}
+
+.input-group button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+}
+
+.input-group button:hover {
+    transform: scale(1.1);
+}
+
+.modal-content {
+    background: #000;
+    border: 1px solid #FFD700;
+    border-radius: 15px;
+}
+
+.modal-header {
+    border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.modal-title {
+    color: #FFD700;
+}
+
+.form-label {
+    color: #fff;
+}
+
+.form-control {
+    background: rgba(255, 215, 0, 0.05);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    color: #fff;
+}
+
+.form-control:focus {
+    background: rgba(255, 215, 0, 0.1);
+    border-color: #FFD700;
+    color: #fff;
+    box-shadow: 0 0 0 0.2rem rgba(255, 215, 0, 0.25);
+}
+
+.btn-primary {
     background: linear-gradient(45deg, #FFD700, #FFA500);
+    border-color: #FFD700;
     color: #000;
 }
 
-.btn-add-service:hover,
-.btn-view-cart:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+.btn-primary:hover {
+    background: linear-gradient(45deg, #FFA500, #FFD700);
+    border-color: #FFA500;
+    color: #000;
 }
 
-.btn-complete-call {
-    background: linear-gradient(45deg, #dc3545, #c82333);
-    color: white;
-    border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 20px;
-    font-weight: 600;
-    cursor: pointer;
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(145deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.05));
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    color: #fff;
+    z-index: 2000;
+    transform: translateX(400px);
     transition: all 0.3s ease;
-    font-size: 0.8rem;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.75rem;
 }
 
-.btn-complete-call:hover {
-    background: linear-gradient(45deg, #c82333, #a71e2a);
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+.notification.show {
+    transform: translateX(0);
+}
+
+.notification.success {
+    border-color: #28a745;
+    background: linear-gradient(145deg, rgba(40, 167, 69, 0.1), rgba(40, 167, 69, 0.05));
+    color: #28a745;
+}
+
+.notification.error {
+    border-color: #dc3545;
+    background: linear-gradient(145deg, rgba(220, 53, 69, 0.1), rgba(220, 53, 69, 0.05));
+    color: #dc3545;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.clients-sidebar .empty-state {
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.clients-sidebar .empty-state i {
+    font-size: 2rem;
+    color: #FFD700;
+    margin-bottom: 1rem;
+    opacity: 0.6;
+}
+
+.clients-sidebar .empty-state p {
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+    color: #fff;
+    opacity: 0.8;
+}
+
+.clients-sidebar .empty-state small {
+    opacity: 0.7;
+    font-size: 0.8rem;
+    color: #fff;
+}
+
+.notification.info {
+    border-color: #FFD700;
+    background: linear-gradient(145deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.05));
+    color: #FFD700;
+}
+
+.client-item {
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
 }
 
 @media (max-width: 768px) {
-    .header-content {
-        flex-direction: column;
-        gap: 1rem;
-    }
-    
-    .stats-section {
+    .dashboard-grid {
         grid-template-columns: 1fr;
     }
     
-    .chat-container {
+    .chat-interface {
         grid-template-columns: 1fr;
-        min-height: 300px;
+        grid-template-rows: 300px 1fr;
+        height: 500px;
     }
     
-    .clients-list {
+    .clients-sidebar {
         border-right: none;
         border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        max-height: 300px;
+        overflow-y: auto;
     }
     
-    .services-grid {
+    .client-item {
+        padding: 1rem;
+        margin: 0.25rem;
+    }
+    
+    .client-avatar {
+        width: 45px;
+        height: 45px;
+        font-size: 1rem;
+    }
+    
+    .stats-grid {
         grid-template-columns: 1fr;
-    }
-    
-    .calls-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .client-profile-modal .profile-header {
-        flex-direction: column;
-        text-align: center;
-        gap: 1rem;
-    }
-    
-    .action-buttons {
-        flex-direction: column;
-    }
-    
-    .btn-add-service,
-    .btn-view-cart {
-        min-width: auto;
     }
 }
 </style>

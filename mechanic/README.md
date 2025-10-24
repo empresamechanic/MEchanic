@@ -1,61 +1,259 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistema Mechanic - Plataforma de Serviços Automotivos
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Integrantes do Projeto
 
-## About Laravel
+- **Juan Pedro** - 22302530
+- **Armando Schoenstatt** - 22300171  
+- **Enzo Fernandes** - 22301089
+- **Luiz Filipe** - 22200819
+- **Leticia Braga** - 22300597
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Descrição do Projeto
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Sistema web desenvolvido em Laravel para conectar clientes que precisam de serviços automotivos com mecânicos qualificados. A plataforma oferece funcionalidades completas de gerenciamento de usuários, serviços, chamadas de emergência e sistema de avaliações, implementando padrões de projeto GoF e arquitetura orientada a objetos.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Funcionalidades Implementadas
 
-## Learning Laravel
+### 🔐 **Sistema de Autenticação**
+- Registro de usuários (Cliente/Mecânico/Admin)
+- Login/Logout com redirecionamento baseado no papel
+- Verificação de email
+- Recuperação de senha
+- Gerenciamento de perfil com foto
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 👥 **Gestão de Usuários**
+- **Clientes**: Cadastro com dados pessoais e informações do veículo
+- **Mecânicos**: Cadastro com currículo, aprovação por admin
+- **Administradores**: Gerenciamento completo do sistema
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### 🔧 **Serviços Automotivos**
+- Catálogo de serviços oferecidos pelos mecânicos
+- Preços personalizados por mecânico
+- Sistema de carrinho de compras
+- Checkout e finalização de serviços
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 🚨 **Chamadas de Emergência**
+- Solicitação de atendimento emergencial
+- Localização via GPS
+- Aceite de chamadas pelos mecânicos
+- Acompanhamento em tempo real
 
-## Laravel Sponsors
+### 💬 **Sistema de Chat**
+- Comunicação direta cliente-mecânico
+- Histórico de mensagens
+- Interface responsiva
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### ⭐ **Sistema de Avaliações**
+- Avaliação de mecânicos pelos clientes
+- Histórico de avaliações
+- Média de notas por mecânico
 
-### Premium Partners
+### 📊 **Painéis Administrativos**
+- **Painel Cliente**: Histórico de serviços, chamadas, chat
+- **Painel Mecânico**: Gerenciar serviços, atender chamadas, ganhos
+- **Painel Admin**: Aprovar mecânicos, gerenciar usuários
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Padrões de Projeto Implementados (GoF)
 
-## Contributing
+### 1. **Singleton** 🔒
+**Localização**: `app/Patterns/Singleton/DatabaseConnection.php`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Justificativa**: Garante uma única instância de conexão com o banco de dados, otimizando recursos e evitando múltiplas conexões desnecessárias.
 
-## Code of Conduct
+```php
+$connection = DatabaseConnection::getInstance()->getConnection();
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 2. **Factory** 🏭
+**Localização**: `app/Patterns/Factory/UserFactory.php`
 
-## Security Vulnerabilities
+**Justificativa**: Centraliza a criação de diferentes tipos de usuários (Cliente, Mecânico, Admin) com configurações específicas para cada tipo.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```php
+$client = UserFactory::createUser('client', $data);
+$mechanic = UserFactory::createUser('mechanic', $data);
+```
 
-## License
+### 3. **Observer** 👁️
+**Localização**: `app/Patterns/Observer/UserObserver.php`
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Justificativa**: Monitora eventos do modelo User, executando ações automáticas como envio de emails quando mecânicos se cadastram ou têm status alterado.
+
+```php
+// Automaticamente registrado no AppServiceProvider
+User::observe(UserObserver::class);
+```
+
+### 4. **Strategy** 🎯
+**Localização**: `app/Patterns/Strategy/NotificationStrategy.php`
+
+**Justificativa**: Permite alternar entre diferentes estratégias de notificação (Email, SMS) sem modificar o código cliente.
+
+```php
+$context = new NotificationContext(new EmailNotificationStrategy());
+$context->notify($recipient, $message);
+```
+
+## Padrão Repository
+
+**Localização**: `app/Repositories/`
+
+**Justificativa**: Abstrai a camada de persistência, facilitando testes e manutenção do código.
+
+```php
+// Interface
+interface UserRepositoryInterface
+{
+    public function find(int $id): ?User;
+    public function create(array $data): User;
+}
+
+// Implementação
+class UserRepository implements UserRepositoryInterface
+{
+    // Implementação dos métodos
+}
+```
+
+## Tecnologias Utilizadas
+
+- **Framework**: Laravel 12.x
+- **Frontend**: Blade Templates + Tailwind CSS + JavaScript
+- **Banco de Dados**: SQLite (desenvolvimento)
+- **Autenticação**: Laravel Breeze
+- **Email**: Laravel Mail
+- **Testes**: PHPUnit
+- **Qualidade de Código**: Laravel Pint
+
+## Como Rodar o Projeto
+
+### Pré-requisitos
+- PHP 8.2 ou superior
+- Composer
+- Node.js e NPM
+
+### Passo a Passo
+
+1. **Clone o repositório**
+```bash
+git clone [URL_DO_REPOSITORIO]
+cd projeto/mechanic
+```
+
+2. **Instale as dependências PHP**
+```bash
+composer install
+```
+
+3. **Instale as dependências Node.js**
+```bash
+npm install
+```
+
+4. **Configure o ambiente**
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+5. **Configure o banco de dados**
+O projeto já está configurado para SQLite. O arquivo de banco será criado automaticamente.
+
+6. **Execute as migrações**
+```bash
+php artisan migrate
+```
+
+7. **Execute os seeders (opcional)**
+```bash
+php artisan db:seed
+```
+
+8. **Compile os assets**
+```bash
+npm run build
+# ou para desenvolvimento:
+npm run dev
+```
+
+9. **Inicie o servidor**
+```bash
+php artisan serve
+```
+
+10. **Inicialize o sistema (primeira vez)**
+```bash
+php artisan system:init
+```
+
+11. **Acesse o sistema**
+- URL: `http://localhost:8000`
+- Admin: `admin@gmail.com` / `admin123`
+
+### Comandos Úteis
+
+```bash
+# Inicializar sistema (primeira vez)
+php artisan system:init
+
+# Executar testes
+php artisan test
+
+# Limpar caches
+php artisan config:clear
+php artisan cache:clear
+php artisan route:clear
+
+# Verificar qualidade do código
+vendor/bin/pint --test
+
+# Recriar apenas o admin
+php artisan db:seed --class=AdminSeeder
+```
+
+## Estrutura do Projeto
+
+```
+mechanic/
+├── app/
+│   ├── Http/Controllers/     # Controllers da aplicação
+│   ├── Models/              # Modelos Eloquent
+│   ├── Patterns/            # Padrões GoF implementados
+│   │   ├── Singleton/       # Padrão Singleton
+│   │   ├── Factory/         # Padrão Factory
+│   │   ├── Observer/        # Padrão Observer
+│   │   └── Strategy/        # Padrão Strategy
+│   └── Repositories/        # Padrão Repository
+├── database/
+│   ├── migrations/          # Migrações do banco
+│   └── seeders/            # Seeders
+├── resources/
+│   ├── views/              # Templates Blade
+│   ├── css/                # Estilos CSS
+│   └── js/                 # JavaScript
+├── routes/                 # Definição de rotas
+└── tests/                  # Testes automatizados
+```
+
+## Status do Projeto
+
+✅ **Funcionalidades Principais**: Implementadas e funcionais  
+✅ **Padrões GoF**: 4 padrões implementados corretamente  
+✅ **Padrão Repository**: Implementado com interfaces  
+✅ **Testes**: Padrões GoF validados (8 testes passando)  
+✅ **Banco de Dados**: Configurado com SQLite  
+✅ **Interface**: Responsiva e funcional  
+
+## Demonstração
+
+O sistema está totalmente funcional e pode ser demonstrado através de:
+- Navegação pelas diferentes interfaces (Cliente/Mecânico/Admin)
+- Cadastro e login de usuários
+- Criação e gerenciamento de serviços
+- Sistema de chat em tempo real
+- Chamadas de emergência
+- Sistema de avaliações
+
+---
+
+**Desenvolvido como projeto acadêmico - 2024**

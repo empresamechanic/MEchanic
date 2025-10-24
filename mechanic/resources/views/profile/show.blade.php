@@ -7,10 +7,22 @@
     <div class="container-fluid px-4">
         <!-- Header de Navegação -->
         <div class="profile-nav">
-            <a href="{{ route('dashboard.client') }}" class="back-btn-modern">
-                <i class="fas fa-arrow-left"></i>
-                <span>Voltar ao Painel</span>
-            </a>
+            @if(auth()->user()->role === 'mechanic')
+                <a href="{{ route('dashboard.mechanic') }}" class="back-btn-modern">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Voltar ao Painel</span>
+                </a>
+            @elseif(auth()->user()->role === 'admin')
+                <a href="{{ route('dashboard.admin') }}" class="back-btn-modern">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Voltar ao Painel</span>
+                </a>
+            @else
+                <a href="{{ route('dashboard.client') }}" class="back-btn-modern">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Voltar ao Painel</span>
+                </a>
+            @endif
         </div>
         
         <div class="row justify-content-center">
@@ -118,11 +130,21 @@
                                     </div>
                                 </div>
                                 
-                                <div class="form-group">
-                                    <label for="car_model">Modelo do Carro</label>
-                                    <div class="input-wrapper">
-                                        <i class="fas fa-car"></i>
-                                        <input type="text" name="car_model" id="car_model" value="{{ old('car_model', $user->car_model) }}" placeholder="Honda Civic 2020">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="car_model">Modelo do Carro</label>
+                                        <div class="input-wrapper">
+                                            <i class="fas fa-car"></i>
+                                            <input type="text" name="car_model" id="car_model" value="{{ old('car_model', $user->car_model) }}" placeholder="Honda Civic 2020">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="car_plate">Placa do Carro</label>
+                                        <div class="input-wrapper">
+                                            <i class="fas fa-id-card"></i>
+                                            <input type="text" name="car_plate" id="car_plate" value="{{ old('car_plate', $user->car_plate) }}" placeholder="ABC-1234">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -174,7 +196,7 @@
                     <div class="upload-area" id="uploadArea">
                         <i class="fas fa-cloud-upload-alt"></i>
                         <p>Clique ou arraste uma imagem aqui</p>
-                        <input type="file" id="photo" name="photo" accept="image/*" required>
+                        <input type="file" id="photo" name="photo" accept="image/jpeg,image/jpg,image/png,image/gif,image/bmp,image/webp" required>
                     </div>
                     <div id="preview" class="mt-3" style="display: none;">
                         <img id="previewImg" src="" alt="Preview" class="preview-image">

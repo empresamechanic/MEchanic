@@ -44,7 +44,7 @@ class RegisterController extends Controller
         $cpf = preg_replace('/[^0-9]/', '', $request->cpf);
         $phone = preg_replace('/[^0-9]/', '', $request->phone);
 
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'phone' => $phone,
@@ -56,8 +56,10 @@ class RegisterController extends Controller
             'status' => 'active',
         ]);
 
-        // Redireciona para uma página de sucesso ou dashboard (futuramente, para o login)
-        return redirect()->route('register.selection')->with('success', 'Cadastro realizado com sucesso! Faça o login para continuar.');
+        // Faz login automático após o cadastro
+        auth()->login($user);
+
+        return redirect()->route('dashboard.client');
     }
 
     /**

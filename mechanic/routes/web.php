@@ -1,127 +1,125 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\RegisterController; // Do cadastro
-use App\Http\Controllers\DashboardController; // Dos painéis
+use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\CartController; // Do carrinho
-use App\Http\Controllers\ChatController; // Do chat
-use App\Http\Controllers\MechanicController; // Do mecânico
-use App\Http\Controllers\EmergencyController; // Dos chamados
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\MechanicController;
+use App\Http\Controllers\ClientController;
+use Illuminate\Http\Request;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-*/
-
-// --- ETAPA 1: ROTAS INICIAIS ---
-// Rota para a tela inicial
+// Rotas públicas
 Route::get('/', function () {
     return view('home');
 })->name('home');
 
-// Rota para a tela de seleção de perfil
 Route::get('/cadastro', [RegisterController::class, 'showSelection'])->name('register.selection');
-
-// Rotas para o cadastro de Cliente
 Route::get('/register/client', [RegisterController::class, 'showClientForm'])->name('register.client');
 Route::post('/register/client', [RegisterController::class, 'storeClient']);
-
-// Rotas para o cadastro de Mecânico
 Route::get('/register/mechanic', [RegisterController::class, 'showMechanicForm'])->name('register.mechanic');
 Route::post('/register/mechanic', [RegisterController::class, 'storeMechanic']);
 
-
-// --- ETAPA 2: ROTAS DOS PAINÉIS (PARA USUÁRIOS LOGADOS) ---
+// Rotas autenticadas
 Route::middleware(['auth', 'verified'])->group(function () {
-    // Tela de status para mecânicos
-    Route::get('/mechanic-status', function() {
-        return view('auth.mechanic-status', ['user' => auth()->user()]);
-    })->name('mechanic.status');
-    
-    // Painel do Cliente
+    // Painéis
     Route::get('/painel-cliente', [DashboardController::class, 'clientDashboard'])
-        ->middleware('role:client')
-        ->name('dashboard.client');
+        ->middleware('role:client')->name('dashboard.client');
+    Route::get('/painel-mecanico', [DashboardController::class, 'mechanicDashboard'])
+        ->middleware('role:mechanic')->name('dashboard.mechanic');
+    Route::get('/painel-admin', [DashboardController::class, 'adminDashboard'])
+        ->middleware('role:admin')->name('dashboard.admin');
+    Route::get('/mechanic/client-profile/{id}', [MechanicController::class, 'clientProfile'])
+        ->middleware('role:mechanic')->name('mechanic.client-profile');
+    Route::get('/status-mecanico', [DashboardController::class, 'mechanicStatus'])
+        ->name('mechanic.status');
+    Route::get('/admin/curriculum/{id}', [DashboardController::class, 'viewCurriculum'])
+        ->middleware('role:admin')->name('admin.view-curriculum');
+    Route::post('/admin/approve/{id}', [DashboardController::class, 'approveMechanic'])
+        ->middleware('role:admin')->name('admin.approve');
+    Route::post('/admin/reject/{id}', [DashboardController::class, 'rejectMechanic'])
+        ->middleware('role:admin')->name('admin.reject');
+    Route::post('/admin/toggle-status/{id}', [DashboardController::class, 'toggleUserStatus'])
+        ->middleware('role:admin')->name('admin.toggle-status');
+    Route::delete('/admin/delete-user/{id}', [DashboardController::class, 'deleteUser'])
+        ->middleware('role:admin')->name('admin.delete-user');
 
+    // Perfil
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
-    // Painel do Mecânico
-    Route::get('/painel-mecanico', [DashboardController::class, 'mechanicDashboard'])
-        ->middleware('role:mechanic')
-        ->name('dashboard.mechanic');
-        
-    // Painel do Administrador
-    Route::get('/painel-admin', [DashboardController::class, 'adminDashboard'])
-        ->middleware('role:admin')
-        ->name('dashboard.admin');
-        
-    Route::post('/admin/aprovar-mecanico/{id}', [DashboardController::class, 'approveMechanic'])
-        ->middleware('role:admin')
-        ->name('admin.approve-mechanic');
-        
-    Route::post('/admin/rejeitar-mecanico/{id}', [DashboardController::class, 'rejectMechanic'])
-        ->middleware('role:admin')
-        ->name('admin.reject-mechanic');
-        
-    Route::post('/admin/toggle-user/{id}', [DashboardController::class, 'toggleUserStatus'])
-        ->middleware('role:admin')
-        ->name('admin.toggle-user');
-        
-    Route::delete('/admin/delete-user/{id}', [DashboardController::class, 'deleteUser'])
-        ->middleware('role:admin')
-        ->name('admin.delete-user');
-        
-    Route::get('/admin/curriculum/{id}', [DashboardController::class, 'viewCurriculum'])
-        ->middleware('role:admin')
-        ->name('admin.view-curriculum');
-
-    // Rotas do Carrinho
-    Route::get('/carrinho', [CartController::class, 'index'])->name('cart.index');
-    Route::post('/carrinho/adicionar', [CartController::class, 'add'])->name('cart.add');
-    Route::post('/carrinho/atualizar', [CartController::class, 'update'])->name('cart.update');
-    Route::post('/carrinho/remover', [CartController::class, 'remove'])->name('cart.remove');
-    Route::post('/carrinho/limpar', [CartController::class, 'clear'])->name('cart.clear');
-    Route::post('/carrinho/finalizar', [CartController::class, 'checkout'])->name('cart.checkout');
+    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo');
+    Route::post('/profile/car-photo', [ProfileController::class, 'updateCarPhoto'])->name('profile.car-photo');
     
-    // Rotas do Chat
-    Route::get('/api/mechanics', [ChatController::class, 'getMechanics'])->name('chat.mechanics');
-    Route::get('/api/clients', [ChatController::class, 'getClients'])->name('chat.clients');
-    Route::get('/api/messages/{mechanicId}', [ChatController::class, 'getMessages'])->name('chat.messages');
-    Route::post('/api/messages', [ChatController::class, 'sendMessage'])->name('chat.send');
-    Route::get('/api/mechanic/{mechanicId}', [ChatController::class, 'getMechanicProfile'])->name('mechanic.profile');
-    Route::post('/api/rate-mechanic', [ChatController::class, 'rateMechanic'])->name('mechanic.rate');
+    // Carrinho
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+    Route::post('/cart/update', [CartController::class, 'update'])->name('cart.update');
+    Route::post('/cart/remove', [CartController::class, 'remove'])->name('cart.remove');
+    Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
+    Route::post('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
+    Route::get('/api/cart/count', [CartController::class, 'getCartCount']);
+    Route::get('/api/cart', [CartController::class, 'getCart']);
+    Route::get('/api/cart/updates', [CartController::class, 'checkUpdates']);
     
-    // Rotas do Mecânico
-    Route::get('/api/mechanic-services', [MechanicController::class, 'getServices'])->name('mechanic.services');
-    Route::post('/api/mechanic-services', [MechanicController::class, 'createService'])->name('mechanic.create-service');
-    Route::put('/api/mechanic-services/{id}', [MechanicController::class, 'updateService'])->name('mechanic.update-service');
-    Route::get('/api/emergency-calls', [MechanicController::class, 'getEmergencyCalls'])->name('mechanic.emergency-calls');
-    Route::post('/api/accept-call/{id}', [MechanicController::class, 'acceptCall'])->name('mechanic.accept-call');
-    Route::get('/api/accepted-clients', [MechanicController::class, 'getAcceptedClients'])->name('mechanic.accepted-clients');
-    Route::get('/api/client-profile/{clientId}', [MechanicController::class, 'getClientProfile'])->name('mechanic.client-profile');
-    Route::get('/api/client-cart/{clientId}', [MechanicController::class, 'getClientCart'])->name('mechanic.client-cart');
-    Route::post('/api/client-cart/{clientId}', [MechanicController::class, 'addToClientCart'])->name('mechanic.add-to-client-cart');
-    
-    // Rotas de Chamados de Emergência
-    Route::post('/api/emergency-call', [EmergencyController::class, 'createCall'])->name('emergency.create');
-    Route::get('/api/my-calls', [EmergencyController::class, 'getClientCalls'])->name('emergency.my-calls');
+    // Peças
+    Route::get('/pecas', [CartController::class, 'partsStore'])->name('parts.store');
+    Route::get('/api/parts/search', [CartController::class, 'searchParts']);
 });
 
-// Rota para o painel do cliente
+// APIs
+Route::middleware(['auth', 'verified'])->prefix('api')->group(function () {
+    // Cliente
+    Route::post('/emergency-call', [ClientController::class, 'createEmergencyCall']);
+    Route::get('/my-calls', [ClientController::class, 'getMyCalls']);
+    Route::get('/mechanics', [ClientController::class, 'getMechanics']);
+    Route::post('/rate-mechanic', [ClientController::class, 'rateMechanic']);
+    Route::post('/cancel-call', [ClientController::class, 'cancelCall']);
+    
+    // Mecânico
+    Route::get('/mechanic-services', [MechanicController::class, 'getServices']);
+    Route::post('/mechanic-services', [MechanicController::class, 'createService']);
+    Route::put('/mechanic-services/{id}', [MechanicController::class, 'updateService']);
+    Route::delete('/mechanic-services/{id}', [MechanicController::class, 'deleteService']);
+    Route::get('/emergency-calls', [MechanicController::class, 'getEmergencyCalls']);
+    Route::post('/accept-call/{id}', [MechanicController::class, 'acceptCall']);
+    Route::get('/clients', [MechanicController::class, 'getClients']);
+    Route::get('/earnings', [MechanicController::class, 'getEarnings']);
+    Route::get('/mechanic-rating', [MechanicController::class, 'getMechanicRating']);
+    Route::post('/mechanic/add-to-client-cart', [MechanicController::class, 'addToClientCart']);
+    Route::get('/mechanic/client-cart/{id}', [MechanicController::class, 'getClientCart']);
+    
+    // Chat
+    Route::get('/chat-clients', [MechanicController::class, 'getChatClients']);
+    Route::get('/chat-messages/{clientId}', [MechanicController::class, 'getChatMessages']);
+    Route::post('/chat-messages', [MechanicController::class, 'sendChatMessage']);
+    Route::get('/client-messages/{mechanicId}', [ClientController::class, 'getMessages']);
+    Route::post('/client-messages', [ClientController::class, 'sendMessage']);
+    
+    // Debug
+    Route::get('/test-auth', function() {
+        return response()->json([
+            'authenticated' => auth()->check(),
+            'user' => auth()->user() ? [
+                'id' => auth()->user()->id,
+                'name' => auth()->user()->name,
+                'role' => auth()->user()->role,
+                'status' => auth()->user()->status ?? 'N/A'
+            ] : null
+        ]);
+    });
+});
+
 Route::get('/dashboard', function() {
-    if (auth()->user()->role === 'admin') {
-        return redirect()->route('dashboard.admin');
-    } elseif (auth()->user()->role === 'mechanic') {
-        return redirect()->route('dashboard.mechanic');
-    }
+    $user = auth()->user();
+    if ($user->role === 'admin') return redirect()->route('dashboard.admin');
+    if ($user->role === 'mechanic') return redirect()->route('dashboard.mechanic');
     return redirect()->route('dashboard.client');
 })->middleware(['auth'])->name('dashboard');
 
-// --- ROTAS DE AUTENTICAÇÃO GERADAS PELO BREEZE ---
-// Inclui as rotas de /login, /logout, /forgot-password, etc.
+// Rota de teste para debug
+Route::get('/test-simple', function() {
+    return response()->json(['message' => 'Rota funcionando', 'time' => now()]);
+});
+
 require __DIR__.'/auth.php';

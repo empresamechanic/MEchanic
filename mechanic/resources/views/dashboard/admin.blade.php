@@ -9,9 +9,7 @@
         <div class="admin-header-modern">
             <div class="header-content">
                 <div class="admin-brand">
-                    <div class="admin-avatar">
-                        <i class="fas fa-user-shield"></i>
-                    </div>
+                    <img src="{{ asset('logo-mechanic.png') }}" alt="MEchanic" class="admin-logo">
                     <div class="admin-info">
                         <h1>Painel Administrativo</h1>
                         <p>Bem-vindo, <strong>{{ Auth::user()->name }}</strong></p>
@@ -146,14 +144,14 @@
                         @endif
                     </div>
                     <div class="mechanic-actions">
-                        <form method="POST" action="{{ route('admin.approve-mechanic', $mechanic->id) }}" class="d-inline">
+                        <form method="POST" action="{{ route('admin.approve', $mechanic->id) }}" class="d-inline">
                             @csrf
                             <button type="submit" class="action-btn approve">
                                 <i class="fas fa-check"></i>
                                 Aprovar
                             </button>
                         </form>
-                        <form method="POST" action="{{ route('admin.reject-mechanic', $mechanic->id) }}" class="d-inline">
+                        <form method="POST" action="{{ route('admin.reject', $mechanic->id) }}" class="d-inline">
                             @csrf
                             <button type="submit" class="action-btn reject" onclick="return confirm('Tem certeza que deseja rejeitar este mecânico?')">
                                 <i class="fas fa-times"></i>
@@ -247,7 +245,7 @@
                                                     title="Ver Senha">
                                                 <i class="fas fa-eye"></i>
                                             </button>
-                                            <form method="POST" action="{{ route('admin.toggle-user', $user->id) }}" class="d-inline">
+                                            <form method="POST" action="{{ route('admin.toggle-status', $user->id) }}" class="d-inline">
                                                 @csrf
                                                 <button type="submit" class="action-btn-small {{ $user->status === 'active' ? 'deactivate' : 'activate' }}" 
                                                         title="{{ $user->status === 'active' ? 'Desativar' : 'Ativar' }}">
@@ -346,6 +344,11 @@
         font-size: 1.8rem;
     }
     
+    .admin-logo {
+        width: 80px;
+        height: 80px;
+    }
+    
     .stat-card-modern {
         padding: 1rem;
     }
@@ -404,10 +407,9 @@
         font-size: 1.5rem;
     }
     
-    .admin-avatar {
+    .admin-logo {
         width: 60px;
         height: 60px;
-        font-size: 1.5rem;
     }
     
     .stat-card-modern {
@@ -495,6 +497,14 @@
     .modern-table {
         min-width: 500px;
     }
+}
+
+.admin-logo {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 8px rgba(255, 215, 0, 0.4));
+    border-radius: 8px;
 }
 
 .view-password {

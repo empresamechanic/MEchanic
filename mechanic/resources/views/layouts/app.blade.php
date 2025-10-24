@@ -87,7 +87,7 @@
         }
         
         .main-logo {
-            max-width: 200px;
+            max-width: 250px;
             height: auto;
             margin-bottom: 1rem;
             filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.5));
@@ -275,7 +275,7 @@
         }
         
         .header-logo {
-            max-width: 40px;
+            max-width: 80px;
             height: auto;
         }
         
@@ -1338,8 +1338,8 @@
         }
         
         .brand-logo img {
-            width: 60px;
-            height: 60px;
+            width: 100px;
+            height: 100px;
             object-fit: contain;
             filter: drop-shadow(0 4px 8px rgba(255, 215, 0, 0.4));
             border-radius: 8px;
@@ -2236,7 +2236,7 @@
         
         /* Profile Modern Styles */
         .profile-modern {
-            background: linear-gradient(135deg, var(--primary-black) 0%, #1a1a1a 100%);
+            background: var(--primary-black);
             min-height: 100vh;
             padding: 2rem 0;
         }
@@ -2266,7 +2266,7 @@
         }
         
         .profile-header-modern {
-            background: linear-gradient(145deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.05));
+            background: rgba(0, 0, 0, 0.8);
             border: 1px solid rgba(255, 215, 0, 0.3);
             border-radius: 20px;
             padding: 3rem 2rem 2rem;
@@ -2406,7 +2406,7 @@
         }
         
         .profile-form-modern {
-            background: linear-gradient(145deg, rgba(255, 215, 0, 0.08), rgba(255, 215, 0, 0.03));
+            background: rgba(0, 0, 0, 0.6);
             border: 1px solid rgba(255, 215, 0, 0.3);
             border-radius: 20px;
             padding: 2.5rem;
@@ -2522,7 +2522,7 @@
         }
         
         .danger-zone-modern {
-            background: linear-gradient(145deg, rgba(220, 53, 69, 0.1), rgba(220, 53, 69, 0.05));
+            background: rgba(0, 0, 0, 0.6);
             border: 1px solid rgba(220, 53, 69, 0.3);
             border-radius: 20px;
             padding: 2rem;
@@ -2680,6 +2680,11 @@
             .parts-grid {
                 grid-template-columns: 1fr;
             }
+            
+            .brand-logo img {
+                width: 70px;
+                height: 70px;
+            }
         }
         
         .admin-feature {
@@ -2731,7 +2736,7 @@
         }
         
         .hero-logo {
-            width: 80px;
+            width: 150px;
             height: auto;
             margin-bottom: 1rem;
             filter: drop-shadow(0 4px 12px rgba(255, 215, 0, 0.4));
@@ -3272,7 +3277,7 @@
         }
         
         .selection-logo {
-            width: 80px;
+            width: 120px;
             height: auto;
             margin-bottom: 1.5rem;
             filter: drop-shadow(0 4px 12px rgba(255, 215, 0, 0.4));
@@ -3786,11 +3791,20 @@
             }
             
             .main-logo {
-                max-width: 180px;
+                max-width: 200px;
             }
             
             .selection-logo {
-                max-width: 120px;
+                max-width: 100px;
+            }
+            
+            .hero-logo {
+                width: 120px;
+            }
+            
+            .brand-logo img {
+                width: 80px;
+                height: 80px;
             }
         }
     </style>

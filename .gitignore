@@ -1,0 +1,29 @@
+# Laravel
+/mechanic/vendor/
+/mechanic/node_modules/
+/mechanic/public/build/
+/mechanic/public/hot/
+/mechanic/public/storage/
+/mechanic/storage/*.key
+/mechanic/.env
+/mechanic/.env.backup
+/mechanic/.env.production
+/mechanic/.phpunit.result.cache
+/mechanic/database/database.sqlite
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# IDE
+/.idea/
+/.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

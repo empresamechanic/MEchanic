@@ -8,9 +8,13 @@ return new class extends Migration
 {
     public function up()
     {
-        Schema::table('ratings', function (Blueprint $table) {
-            $table->dropUnique(['client_id', 'mechanic_id']);
-        });
+        try {
+            Schema::table('ratings', function (Blueprint $table) {
+                $table->dropUnique(['client_id', 'mechanic_id']);
+            });
+        } catch (\Exception $e) {
+            // Índice não existe, continua sem erro
+        }
     }
 
     public function down()

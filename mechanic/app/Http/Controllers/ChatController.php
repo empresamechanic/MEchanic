@@ -65,7 +65,7 @@ class ChatController extends Controller
         ->map(function ($message) {
             return [
                 'id' => $message->id,
-                'message' => $message->message,
+                'content' => $message->message,
                 'sender_name' => $message->sender->name,
                 'is_mine' => $message->sender_id === Auth::id(),
                 'time' => $message->created_at->format('H:i'),
@@ -91,7 +91,7 @@ class ChatController extends Controller
 
         return response()->json([
             'id' => $message->id,
-            'message' => $message->message,
+            'content' => $message->message,
             'sender_name' => Auth::user()->name,
             'is_mine' => true,
             'time' => $message->created_at->format('H:i'),

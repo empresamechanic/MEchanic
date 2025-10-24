@@ -12,12 +12,7 @@ class Message extends Model
     protected $fillable = [
         'sender_id',
         'receiver_id',
-        'message',
-        'is_read'
-    ];
-
-    protected $casts = [
-        'is_read' => 'boolean',
+        'message'
     ];
 
     public function sender()

@@ -17,11 +17,19 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function update(ProfileUpdateRequest $request)
+    public function update(Request $request)
     {
-        $user = Auth::user();
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone' => 'nullable|string|max:20',
+            'car_model' => 'nullable|string|max:255',
+            'car_year' => 'nullable|integer|min:1900|max:' . (date('Y') + 1),
+            'car_plate' => 'nullable|string|max:10'
+        ]);
 
-        $user->fill($request->validated());
+        $user = Auth::user();
+        $user->fill($request->only(['name', 'email', 'phone', 'car_model', 'car_year', 'car_plate']));
 
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
@@ -49,7 +57,7 @@ class ProfileController extends Controller
     {
         try {
             $request->validate([
-                'photo' => 'required|image|max:2048'
+                'photo' => 'required|image|mimes:jpeg,jpg,png,gif,bmp,webp|max:2048'
             ]);
             
             $user = Auth::user();
@@ -69,6 +77,48 @@ class ProfileController extends Controller
                 $user->save();
                 
                 return response()->json(['success' => true, 'message' => 'Foto atualizada com sucesso!']);
+            }
+            
+            return response()->json(['success' => false, 'message' => 'Nenhum arquivo enviado']);
+            
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Erro ao fazer upload: ' . $e->getMessage()]);
+        }
+    }
+    
+    public function updateCarPhoto(Request $request)
+    {
+        try {
+            $request->validate([
+                'car_photo' => 'required|image|mimes:jpeg,jpg,png,gif,bmp,webp|max:2048'
+            ]);
+            
+            $user = Auth::user();
+            
+            if ($request->hasFile('car_photo')) {
+                $file = $request->file('car_photo');
+                $fileName = 'car_' . time() . '_' . $user->id . '.' . $file->getClientOriginalExtension();
+                
+                $uploadPath = public_path('uploads/car-photos');
+                if (!is_dir($uploadPath)) {
+                    mkdir($uploadPath, 0777, true);
+                }
+                
+                $file->move($uploadPath, $fileName);
+                
+                // Remover foto anterior se existir
+                if ($user->car_photo && file_exists(public_path($user->car_photo))) {
+                    unlink(public_path($user->car_photo));
+                }
+                
+                $user->car_photo = 'uploads/car-photos/' . $fileName;
+                $user->save();
+                
+                return response()->json([
+                    'success' => true, 
+                    'message' => 'Foto do veículo atualizada com sucesso!',
+                    'photo_url' => asset($user->car_photo)
+                ]);
             }
             
             return response()->json(['success' => false, 'message' => 'Nenhum arquivo enviado']);
